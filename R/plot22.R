@@ -1,16 +1,16 @@
-newplot <- function(data, x, y, col = "black", new = FALSE, ...) {
-  # NA가 있어도 실행되는 plot. NA 행 번호를 화면에 알려주고, 나머지 행으로 그림을 그린다.
-  # new = TRUE이면 그린 뒤 par(new = TRUE)를 실행하여 다음 plot/newplot이 같은 화면에 겹쳐 그려진다.
-  # new = FALSE이면 par(new = TRUE)를 실행하지 않는다.
+plot22 <- function(data, x, y, new = FALSE, col = "black", ...) {
 
   if (base::missing(data)) {
      cat("  ", '\n')
-     cat("\033[1;32m  # 명령문: newplot(데이터셋, x변수, y변수, 컬러, par(new=FALSE) ) \033[0m ", '\n')
+     cat("\033[1;31m  NA가 있어도 실행되는 plot. NA 행 번호를 화면에 알려주고, 나머지 행으로 그림을 그린다 \033[0m ", '\n')
+     cat("\033[1;31m  new = TRUE : par(new = TRUE)를 실행하여 다음 plot/newplot이 같은 화면에 겹쳐 그려진다 \033[0m ", '\n')
      cat("  ", '\n')
-     cat("    new: par(new = TRUE) 실행 여부 (TRUE/FALSE, 기본값 FALSE)", '\n')
-     cat("    newplot(df, Age, Income)", '\n')
-     cat("    newplot(df, Age, Income, red)", '\n')
-     cat("    newplot(df, Age, Income, TRUE, 'red')", '\n')
+     cat("\033[1;32m  # 명령문: plot22(데이터셋, x변수, y변수, new=TRUE, col='red', type='p', pch=16 ) \033[0m ", '\n')
+     cat("  ", '\n')
+     cat("    new = (디폴트)FALSE => 'par(new = TRUE)' 실행 여부 ", '\n')
+     cat("    plot22(df, Age, Income)", '\n')
+     cat("    plot22(df, Age, Income, col='red')", '\n')
+     cat("    plot22(df, Age, Income, new=TRUE, col='red' )", '\n')
      cat("  ", '\n')
      cat("  • type = 'p': 포인트(Points)만 그리기 (기본값)", '\n')
      cat("  • type = 'l': 라인(Lines)만 그리기", '\n')

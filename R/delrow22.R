@@ -1,14 +1,14 @@
-# delrow.R
+# delrow22.R
 # 사용법:
-#   source("delrow.R")
-#   delrow(df, 3)          # df <- df[-3, ]
-#   delrow(df, c(3, 5, 8)) # df <- df[-c(3, 5, 8), ]
-#   delrow(df, 3, run = FALSE) # 명령문만 출력하고 실행은 하지 않는다
+#   source("delrow22.R")
+#   delrow22(df, 3)          # df <- df[-3, ]
+#   delrow22(df, c(3, 5, 8)) # df <- df[-c(3, 5, 8), ]
+#   delrow22(df, 3, run = FALSE) # 명령문만 출력하고 실행은 하지 않는다
 #
 # data.frame 이름과 행번호를 주면 해당 행을 삭제하는 R 명령문을 만들어
 # 화면에 출력한 뒤 바로 실행하여 df에서 해당 행을 삭제하고 행 이름을 1번부터 다시 매긴다 (run = FALSE면 출력만).
 
-delrow <- function(df, rows, run = TRUE) {
+delrow22 <- function(df, rows, run = TRUE) {
 
 if (base::missing(df)) {
 cat(" \033[1;31m# Original 명령문 ---------- \033[0m", '\n' )

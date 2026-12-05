@@ -1,8 +1,8 @@
-\name{del22}
-\alias{del22}
+\name{delcol22}
+\alias{delcol22}
 \title{Deleting variables}
 \usage{
-del22()
+delcol22()
 }
 \description{
 Delelting variables what you want!
@@ -10,6 +10,6 @@ Delelting variables what you want!
 \examples{
 
 # Examples ----------  
- df <- del22(Adata, 지우려는 변수1, 지우려는 변수2, ...)
+ df <- delcol22(Adata, 지우려는 변수1, 지우려는 변수2, ...)
  
 }
