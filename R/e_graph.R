@@ -1,23 +1,25 @@
-# mygraph22.R
-# 사용법:
-#   source("C:/mygraph22/mygraph22.R", encoding = "UTF-8")
-#   mygraph22          # 또는 mygraph22()
+# e_graph.R
+# 사용법 (aj412s 폴더에 e_graph.R 과 data 폴더가 함께 있어야 합니다):
+#   source("C:/aj412s/e_graph.R", encoding = "UTF-8")
+#   e_graph()          # RStudio 콘솔에 입력하면 팝업창이 실행됩니다.
 #
 # 팝업창 왼쪽에는 R 명령문, 오른쪽에는 그 명령문으로 생성한 그래프가 표시됩니다.
 # 왼쪽 명령문을 수정한 뒤 "▶ RUN" 버튼(또는 F5, Ctrl+Enter)을 누르면 그래프가 바뀝니다.
 # "원래대로" 버튼은 수정한 명령문을 처음 상태로 되돌립니다.
-# e_graph.R, e_graph2.R 의 그래프 명령문을 포함합니다.
+# 예제 데이터는 aj412s 폴더의 data 폴더(aj412s/data)에서 읽습니다.
 
 local({
-  # source() 중인 파일의 폴더 (data 폴더를 찾는 기준)
+  # aj412s 폴더 = e_graph.R 이 들어 있는 폴더 (data 폴더를 찾는 기준)
+  # source() 중인 파일의 폴더를 우선 사용하고, 알 수 없으면 C:/aj412s 를 사용
   ofile <- NULL
   for (f in sys.frames()) if (!is.null(f$ofile)) ofile <- f$ofile
-  home <- if (is.null(ofile)) "C:/mygraph22" else dirname(normalizePath(ofile, winslash = "/"))
+  home <- if (is.null(ofile)) "C:/aj412s" else dirname(normalizePath(ofile, winslash = "/"))
+  data_dir <- file.path(home, "data")      # aj412s/data
 
   # ---- 화면에 보여주고 실행하는 명령문 ---------------------------------------
   # 각 페이지는 library와 데이터 준비까지 포함하므로 단독으로 실행됩니다.
 
-  # e_graph.R 의 나만의 theme (mytheme를 사용하는 페이지 앞에 붙임)
+  # 나만의 theme (mytheme를 사용하는 페이지 앞에 붙임)
   theme_eg <- r"---(# 나만의 theme 만들기 -------------------
 library(ggplot2)
 mytheme<-theme(
@@ -839,7 +841,7 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
       })
   }
 
-  # 실행 환경: 예제 데이터는 aj412s -> data 폴더 사본 -> 가상 데이터 순서로 준비
+  # 실행 환경: 예제 데이터는 aj412s 패키지 -> aj412s/data 폴더 -> 가상 데이터 순서로 준비
   new_env <- function() {
     env <- new.env(parent = globalenv())
     has_pkg <- requireNamespace("aj412s", quietly = TRUE)
@@ -857,10 +859,11 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
     in_pkg <- if (has_pkg) utils::data(package = "aj412s")$results[, "Item"]
     for (name in c("AccountBalance", "interest", "KoreaMacro",
                    "BasicData", "line_ggplot_example", "StudyExhaust")) {
-      file <- file.path(home, "data", paste0(name, ".rda"))
+      files <- file.path(data_dir, paste0(name, c(".rda", ".RData", ".rdata")))
+      file <- files[file.exists(files)][1]          # aj412s/data 폴더에서 찾기
       if (name %in% in_pkg) {
         utils::data(list = name, package = "aj412s", envir = env)
-      } else if (file.exists(file)) {
+      } else if (!is.na(file)) {
         load(file, envir = env)
       } else {
         fake <- fake_data(name)
@@ -879,7 +882,7 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
       text <- gsub("library\\(aj412s\\)(; )?", "", text)
     env <- new_env()
     exprs <- parse(text = text, keep.source = FALSE, encoding = "UTF-8")
-    file <- tempfile("mygraph22_", fileext = ".png")
+    file <- tempfile("e_graph_", fileext = ".png")
     grDevices::png(file, width = width, height = height, res = 96)
     dev <- grDevices::dev.cur()
     on.exit(if (dev %in% grDevices::dev.list()) grDevices::dev.off(dev))
@@ -908,7 +911,7 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
     current <- 1L
 
     win <- tktoplevel()
-    tkwm.title(win, "mygraph22 : R 명령문과 그래프 (명령문 수정 후 ▶ RUN)")
+    tkwm.title(win, "e_graph : R 명령문과 그래프 (명령문 수정 후 ▶ RUN)")
 
     top <- ttkframe(win, padding = 6)
     body <- ttkframe(win, padding = 6)
@@ -970,7 +973,7 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
         display(images[[names(pages)[i]]])
       } else {
         images[[names(pages)[i]]] <<- NULL
-        message("mygraph22 오류: ", error)
+        message("e_graph 오류: ", error)
         display(message = paste0("그래프를 만들지 못했습니다 (", names(pages)[i], ")\n\n", error))
       }
       invisible(error)
@@ -998,11 +1001,11 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
     tkpack(ttkbutton(top, text = "◀ 이전", command = function() step(-1L)), side = "left", padx = 3)
     tkpack(combo, side = "left", padx = 3)
     tkpack(ttkbutton(top, text = "다음 ▶", command = function() step(1L)), side = "left", padx = 3)
+    tkpack(ttkbutton(top, text = "원래대로", command = restore), side = "left", padx = 3)
+    tkpack(ttkbutton(top, text = "명령문 복사", command = copy), side = "left", padx = 3)
     tkpack(tkbutton(top, text = "▶ RUN", command = function() run(), bg = "#2E7D32", fg = "white",
                     activebackground = "#43A047", activeforeground = "white",
                     font = "Arial 10 bold", padx = 12), side = "left", padx = 12)
-    tkpack(ttkbutton(top, text = "원래대로", command = restore), side = "left", padx = 3)
-    tkpack(ttkbutton(top, text = "명령문 복사", command = copy), side = "left", padx = 3)
     tkpack(ttkbutton(top, text = "닫기", command = function() tkdestroy(win)), side = "right", padx = 3)
 
     tkbind(combo, "<<ComboboxSelected>>",
@@ -1020,7 +1023,7 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
                    code = code, graph = graph, pages = names(pages)))
   }
 
-  # mygraph22 만 입력해도, mygraph22() 로 입력해도 실행되도록 설정
-  assign("mygraph22", structure(show_window, class = "mygraph22_command"), envir = globalenv())
-  assign("print.mygraph22_command", function(x, ...) { x(); invisible(x) }, envir = globalenv())
+  # RStudio에서 e_graph() 를 입력하면 실행되도록 설정 (e_graph 만 입력해도 실행됨)
+  assign("e_graph", structure(show_window, class = "e_graph_command"), envir = globalenv())
+  assign("print.e_graph_command", function(x, ...) { x(); invisible(x) }, envir = globalenv())
 })

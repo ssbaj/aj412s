@@ -1,8 +1,8 @@
-\name{mygraph22}
-\alias{mygraph22}
-\title{mygraph22}
+\name{e_graph}
+\alias{e_graph}
+\title{e_graph}
 \usage{
-mygraph22()
+e_graph()
 }
 \description{
 Graph Program
