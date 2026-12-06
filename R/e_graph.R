@@ -1,19 +1,19 @@
-# e_graph.R
-# 사용법 (aj412s 폴더에 e_graph.R 과 data 폴더가 함께 있어야 합니다):
-#   source("C:/aj412s/e_graph.R", encoding = "UTF-8")
+# aj412s/R/e_graph.R   (aj412s 패키지 소스 폴더의 R 폴더에 넣습니다)
+# 사용법:
+#   library(aj412s)
 #   e_graph()          # RStudio 콘솔에 입력하면 팝업창이 실행됩니다.
 #
 # 팝업창 왼쪽에는 R 명령문, 오른쪽에는 그 명령문으로 생성한 그래프가 표시됩니다.
 # 왼쪽 명령문을 수정한 뒤 "▶ RUN" 버튼(또는 F5, Ctrl+Enter)을 누르면 그래프가 바뀝니다.
 # "원래대로" 버튼은 수정한 명령문을 처음 상태로 되돌립니다.
-# 예제 데이터는 aj412s 폴더의 data 폴더(aj412s/data)에서 읽습니다.
+# 예제 데이터는 aj412s 패키지의 data(aj412s/data)에서 읽습니다.
 
-local({
-  # aj412s 폴더 = e_graph.R 이 들어 있는 폴더 (data 폴더를 찾는 기준)
-  # source() 중인 파일의 폴더를 우선 사용하고, 알 수 없으면 C:/aj412s 를 사용
-  ofile <- NULL
-  for (f in sys.frames()) if (!is.null(f$ofile)) ofile <- f$ofile
-  home <- if (is.null(ofile)) "C:/aj412s" else dirname(normalizePath(ofile, winslash = "/"))
+#' e_graph: R 명령문과 그래프를 함께 보여주는 팝업창 실행
+#' @export
+e_graph <- function() {
+  # 설치된 aj412s 패키지 폴더 (그 안의 data 폴더를 보조로 확인)
+  home <- system.file(package = "aj412s")
+  if (!nzchar(home)) home <- "C:/aj412s"
   data_dir <- file.path(home, "data")      # aj412s/data
 
   # ---- 화면에 보여주고 실행하는 명령문 ---------------------------------------
@@ -1023,7 +1023,6 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
                    code = code, graph = graph, pages = names(pages)))
   }
 
-  # RStudio에서 e_graph() 를 입력하면 실행되도록 설정 (e_graph 만 입력해도 실행됨)
-  assign("e_graph", structure(show_window, class = "e_graph_command"), envir = globalenv())
-  assign("print.e_graph_command", function(x, ...) { x(); invisible(x) }, envir = globalenv())
-})
+  # e_graph() 를 호출하면 팝업창을 실행
+  show_window()
+}
