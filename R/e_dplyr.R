@@ -15,6 +15,7 @@ r"---(뒤의 설명에서 사용할 가상의 설문 데이터를 만듭니다.
 %>%는 앞의 결과를 다음 함수에 넘겨주는 파이프 연산자입니다.)---",
 r"---(library(dplyr)
 
+## 예제 데이터 만들기 ------
 df <- data.frame(
   id     = 1:8,
   브랜드 = c('KIA', 'HD', 'GM', 'KIA', 'HD', 'GM', 'KIA', 'HD'),
@@ -24,7 +25,11 @@ df <- data.frame(
   편의성 = c(4, 3, 2, 5, 4, 1, 3, 2),
   v1     = c(1, 2, 3, 4, 5, 1, 2, 3)
   )
-df)---"),
+  
+  df %>% group_by(브랜드) %>% summarize(편의성평균=mean(conv,na.rm=T), 자료수=n(), .groups='drop')  
+
+  NewDataset <- df %>% select(브랜드, 성별)  
+)---"),
 
   page("filter()와 grepl(): 예제 데이터",
 r"---(문자열 검색 예제에 사용할 가상의 아파트 거래 데이터(apt)를 만듭니다.)---",
@@ -35,28 +40,59 @@ apt <- data.frame(
              '경기도 용인수지구 풍덕천동', '경기도 수원시 영통동'),
   단지명 = c('상현상떼빌', '만현마을', '삼성래미안', '벽적골')
   )
-apt)---"),
+
+# grepl: df$시군구 변수에서 용인수지구 단어가 있는 레코드를 솎아내기 ------  
+  df%>%filter( grepl('용인수지구' , df$시군구))  
+    
+# grepl: 상현동 아파트들 중 상떼빌 아파트만 솎아내기 ------  
+  df%>%filter( grepl('상현동', df$시군구) & grepl('상떼빌', df$단지명))    
+
+# 기타: 문자 합치고 대체하고 속성변경 ------
+  new_df$addr<-paste0(new_df$시군구, ' ', new_df$번지)  # 문자 합치기
+  new_df$거래금액만원 <- gsub('\,', '', new_df$거래금액만원)  # 문자 대체
+  new_df$거래금액만원 <- as.numeric(new_df$거래금액만원)  # 속성변경
+)---"),
 
   page("group_by()와 summarize()",
 r"---(group_by()로 그룹을 지정하고 summarize()로 그룹별 통계량을 계산합니다.
 na.rm=T는 NA를 제외하며, n()은 그룹별 자료수입니다.
-.groups='drop_last'는 마지막 그룹 지정만 해제한다는 뜻입니다.)---",
+.groups = 'drop'는 그룹 지정을 해제한다는 뜻입니다.)---",
 r"---(df %>% group_by(브랜드) %>%
-  summarize(편의성평균=mean(conv, na.rm=T), 자료수=n(), .groups='drop_last'))---"),
+  summarize(편의성평균=mean(conv, na.rm=T), 자료수=n(), .groups = 'drop')
 
-  page("recode()",
+## aggegate vs. group_by() summarize()  
+   aggregate(가격만족도 ~ 브랜드, data = 데이터셋, FUN = mean)  
+   데이터셋 %>% group_by(브랜드) %>% summarize(mean(가격만족도, na.rm=T))  
+    
+## 동일한 자료를 addr로 집계하고 동일한 대표 자료명은 첫 번째 자료명으로 설정
+  new_df2 <- new_df %>% group_by(addr) %>%  
+     summarize( 평균거래금액만원 = mean(거래금액만원, na.rm = TRUE),     
+                건물명 = first(건물명),   # 그룹 내 동일한 값    
+                addr = first(addr),   # 그룹 내 동일한 값  
+                주택유형 = first(주택유형),   # 그룹 내 동일한 값   
+                건축년도 = first(건축년도),  
+                거래수 = n(),  
+                long_x = first(long_x),  
+                lat_y = first(lat_y),  
+                .groups = 'drop' # 그룹 해제    
+              )    
+  )---"),
+
+  page("recode() recode_values()",
 r"---(recode()는 변수의 이전 값을 새 값으로 바꿉니다. 형식은 '이전값' = '새값'입니다.
-recode()는 파이프(%>%) 명령문을 사용하지 않고 df$변수명으로 지정합니다.)---",
-r"---(df$brand_se <- recode(df$브랜드, 'KIA' = '기아', 'HD' = '현대')
-df)---"),
-
-  page("recode_values()",
-r"---(recode_values()는 '이전값 ~ 새값' 형식으로 값을 바꿉니다.
+recode()는 파이프(%>%) 명령문을 사용하지 않고 df$변수명으로 지정합니다.
+recode_values()는 '이전값 ~ 새값' 형식으로 값을 바꿉니다.
 아래는 1과 4, 2와 3을 서로 바꾸고 5는 NA로 처리합니다.
 recode_values()도 파이프 명령문을 사용하지 않습니다.
 dplyr 1.2.0 이상에서 사용할 수 있습니다.)---",
-r"---(df$new_v1 <- recode_values(df$v1, 1~4, 2~3, 3~2, 4~1, 5~NA)
-df[ , c('v1', 'new_v1')])---"),
+r"---(df$brand_se <- recode(df$브랜드, 'KIA' = '기아', 'HD' = '현대')
+
+df$new_v1 <- recode_values(df$v1, 1~4, 2~3, 3~2, 4~1, 5~NA)
+
+df[ , c('v1', 'new_v1')])
+
+)---"),
+
 
   page("select(): 변수 선택",
 r"---(select()는 필요한 변수(열)만 골라 새 데이터셋을 만듭니다.
@@ -76,21 +112,26 @@ data3 <- data.frame(id=1:3, v4=c(100, 200, 300))
 
 NewDataset <- merge(data1, data2, by='id') %>%
   merge(data3, by='id')
-NewDataset
 
 NewDataset <- merge(data1, select(data2, -c(v3)), by='id') %>%
   merge(data3, by='id')
-NewDataset)---"),
+)---"),
 
-  page("filter(): 특정 단어가 있는 레코드",
+  page("filter() & grepl()",
 r"---(grepl('찾을 단어', 변수)는 단어가 포함되어 있으면 TRUE를 반환합니다.
-filter()와 함께 사용해 apt의 시군구 변수에 '용인수지구'가 있는 레코드를 솎아냅니다.)---",
-r"---(apt %>% filter( grepl('용인수지구', 시군구) ))---"),
+filter()와 함께 사용해 apt의 시군구 변수에 '용인수지구'가 있는 레코드를 솎아냅니다.
+filter명령문 사용시 & 는 '그리고', | 는 '또는'입니다.
+)---",
+r"---(
 
-  page("filter(): 두 조건을 모두 만족",
-r"---(& 는 '그리고', | 는 '또는'입니다.
-상현동 아파트들 중에서 상떼빌 아파트만 솎아냅니다.)---",
-r"---(apt %>% filter( grepl('상현동', 시군구) & grepl('상떼빌', 단지명) ))---"),
+# 시군구에서 용인수지구 솎아내기
+apt %>% filter( grepl('용인수지구', 시군구) )
+
+#상현동 아파트들 중에서 상떼빌 아파트만 솎아내기
+apt %>% filter( grepl('상현동', 시군구) & grepl('상떼빌', 단지명) )
+
+)---"),
+
 
   page("arrange(): 정렬",
 r"---(arrange()는 지정한 변수 순서대로 자료를 정렬합니다.
@@ -183,6 +224,7 @@ r"---(new_df2 <- new_df %>% group_by(addr) %>%
              lat_y = first(lat_y),
              .groups = 'drop'            # 그룹 해제
            )
+   
 new_df2)---")
   )
 
