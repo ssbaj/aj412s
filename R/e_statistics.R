@@ -1,6 +1,7 @@
 # e_statistics() : 통계분석 R 명령문을 팝업창에서 한 주제씩 설명
 #   Next ▶ : 다음 설명,  ◀ Prev : 이전 설명,  목록 : 원하는 주제로 이동
-#   본문: 마우스로 드래그해 선택 후 Ctrl+C (우클릭 메뉴, '명령문 복사', '본문 전체 복사' 버튼도 가능)
+#   복사: '■ 설명' / '■ 명령문' 제목을 클릭하면 그 블록 전체가 선택됨 -> Ctrl+C
+#         (드래그 선택, 우클릭 메뉴, '설명 복사'/'명령문 복사'/'본문 전체 복사' 버튼도 가능)
 #   Alt+←/→ : 이전/다음 설명 (본문을 클릭한 뒤에는 ←/→ 가 본문 안에서의 이동에 쓰임)
 #   내용: 기초통계, 확률, t검정, 분산분석, 카이자승, 회귀분석, 로짓, 다항로짓
 e_statistics <- function(explaining = 0) {
@@ -337,9 +338,15 @@ print(prob_result))---")
                          spacing3 = 10)
   tcltk::tktag.configure(view, "head", font = "Arial 11 bold", foreground = "#E65100",
                          spacing1 = 8, spacing3 = 4)
+  tcltk::tktag.configure(view, "head_explain", underline = TRUE)   # 클릭하면 해당 블록 선택
+  tcltk::tktag.configure(view, "head_code", underline = TRUE)
   tcltk::tktag.configure(view, "explain", font = "Arial 11", spacing3 = 3)
   tcltk::tktag.configure(view, "code", background = "#F1F3F4", foreground = "#1B5E20",
                          lmargin1 = 12, lmargin2 = 12)
+  # 명령문(code) 태그의 배경/글자색이 선택 표시를 가리지 않도록 sel 태그를 맨 위로 올림
+  tcltk::tkconfigure(view, selectbackground = "#1976D2", selectforeground = "white",
+                     inactiveselectbackground = "#1976D2")
+  tcltk::tcl(view, "tag", "raise", "sel")
 
   show <- function(i) {
     i <- min(n, max(1L, as.integer(i)))
@@ -350,9 +357,9 @@ print(prob_result))---")
     # (수정 방지는 아래 <Key> 바인딩에서 처리)
     tcltk::tkdelete(view, "1.0", "end")
     tcltk::tkinsert(view, "end", paste0(titles[i], "\n"), "title")
-    tcltk::tkinsert(view, "end", "■ 설명\n", "head")
+    tcltk::tkinsert(view, "end", "■ 설명\n", "head head_explain")
     tcltk::tkinsert(view, "end", paste0(p$explain, "\n"), "explain")
-    tcltk::tkinsert(view, "end", "■ 명령문\n", "head")
+    tcltk::tkinsert(view, "end", "■ 명령문\n", "head head_code")
     tcltk::tkinsert(view, "end", paste0(p$code, "\n"), "code")
     tcltk::tkmark.set(view, "insert", "1.0")
     tcltk::tkyview(view, "moveto", 0)
@@ -368,13 +375,34 @@ print(prob_result))---")
     tcltk::tkclipboard.clear()
     tcltk::tkclipboard.append(text)
   }
-  copy_code <- function() to_clipboard(pages[[current]]$code)          # 명령문만
+  copy_explain <- function() to_clipboard(pages[[current]]$explain)    # 설명문 블록
+  copy_code <- function() to_clipboard(pages[[current]]$code)          # 명령문 블록
   copy_all  <- function() to_clipboard(                                # 본문 전체
     tcltk::tclvalue(tcltk::tkget(view, "1.0", "end-1c")))
   copy_selection <- function() {                                       # 선택한 부분
     tcltk::tkfocus(view)
     tcltk::tcl("event", "generate", view, "<<Copy>>")
   }
+  # 설명문/명령문 블록 전체를 선택(하이라이트) -> Ctrl+C 로 복사
+  select_block <- function(tag) {
+    r <- as.character(tcltk::tcl(view, "tag", "ranges", tag))
+    if (length(r) < 2) return(invisible(NULL))
+    tcltk::tkfocus(view)
+    tcltk::tktag.remove(view, "sel", "1.0", "end")
+    tcltk::tktag.add(view, "sel", r[1], r[2])
+    tcltk::tcl(view, "tag", "raise", "sel")
+    tcltk::tksee(view, r[1])
+    invisible(NULL)
+  }
+  # 클릭 처리가 끝난 뒤(기본 클릭 동작이 선택을 지우므로) 블록을 선택
+  select_block_later <- function(tag) tcltk::tcl("after", 10, function() select_block(tag))
+  tcltk::tktag.bind(view, "head_explain", "<Button-1>", function() select_block_later("explain"))
+  tcltk::tktag.bind(view, "head_code", "<Button-1>", function() select_block_later("code"))
+  for (tg in c("head_explain", "head_code")) {
+    tcltk::tktag.bind(view, tg, "<Enter>", function() tcltk::tkconfigure(view, cursor = "hand2"))
+    tcltk::tktag.bind(view, tg, "<Leave>", function() tcltk::tkconfigure(view, cursor = "xterm"))
+  }
+
   select_all <- function() {
     tcltk::tkfocus(view)
     tcltk::tktag.add(view, "sel", "1.0", "end")
@@ -395,7 +423,11 @@ print(prob_result))---")
   tcltk::tkadd(ctx_menu, "command", label = "선택한 부분 복사 (Ctrl+C)", command = copy_selection)
   tcltk::tkadd(ctx_menu, "command", label = "전체 선택 (Ctrl+A)", command = select_all)
   tcltk::tkadd(ctx_menu, "separator")
-  tcltk::tkadd(ctx_menu, "command", label = "명령문만 복사", command = copy_code)
+  tcltk::tkadd(ctx_menu, "command", label = "설명문 블록 선택", command = function() select_block("explain"))
+  tcltk::tkadd(ctx_menu, "command", label = "명령문 블록 선택", command = function() select_block("code"))
+  tcltk::tkadd(ctx_menu, "separator")
+  tcltk::tkadd(ctx_menu, "command", label = "설명문 복사", command = copy_explain)
+  tcltk::tkadd(ctx_menu, "command", label = "명령문 복사", command = copy_code)
   tcltk::tkadd(ctx_menu, "command", label = "본문 전체 복사", command = copy_all)
   popup_menu <- function(X, Y) tcltk::tcl("tk_popup", ctx_menu, as.integer(X), as.integer(Y))
   tcltk::tkbind(view, "<Button-3>", popup_menu)
@@ -406,6 +438,8 @@ print(prob_result))---")
   next_button <- tcltk::ttkbutton(bottom, text = "Next ▶", command = next_page)
   tcltk::tkpack(next_button, side = "right", padx = 3)
   tcltk::tkpack(prev_button, side = "right", padx = 3)
+  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "설명 복사", command = copy_explain),
+                side = "left", padx = 3)
   tcltk::tkpack(tcltk::ttkbutton(bottom, text = "명령문 복사", command = copy_code),
                 side = "left", padx = 3)
   tcltk::tkpack(tcltk::ttkbutton(bottom, text = "본문 전체 복사", command = copy_all),
