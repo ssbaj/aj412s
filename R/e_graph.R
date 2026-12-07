@@ -906,6 +906,12 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
     width  <- max(500L, min(950L, as.integer(screen_w * 0.5)))
     height <- max(400L, min(700L, as.integer(screen_h * 0.7)))
 
+    # 팝업 전체 너비: 좌측 코드 3/5, 우측 그림 2/5
+    total_w <- min(screen_w - 60L, as.integer(round(width * 0.7 / 0.4)))
+    gw      <- as.integer(total_w * 0.4) - 30L                 # 그림 너비 (우측 영역에 맞춤)
+    gh      <- as.integer(round(gw * height / width))          # 그림 높이 (원래 가로세로 비율 유지)
+    total_h <- min(screen_h - 100L, max(450L, gh + 110L))      # 팝업 전체 높이
+
     texts <- pages             # 페이지별 명령문 (수정한 내용을 보관)
     images <- list()           # 페이지별 마지막 실행 결과 PNG
     current <- 1L
@@ -923,7 +929,7 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
                          values = as.tclObj(names(pages)))
 
     left <- ttkframe(body)
-    code <- tktext(left, width = 70, height = 30, wrap = "none", font = "Consolas 10",
+    code <- tktext(left, width = 1, height = 1, wrap = "none", font = "Consolas 12",
                    undo = TRUE, autoseparators = TRUE, maxundo = -1)
     ys <- ttkscrollbar(left, orient = "vertical", command = function(...) tkyview(code, ...))
     xs <- ttkscrollbar(left, orient = "horizontal", command = function(...) tkxview(code, ...))
@@ -935,8 +941,13 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
     tkgrid.columnconfigure(left, 0, weight = 1)
 
     graph <- ttklabel(body, anchor = "center")
-    tkpack(graph, side = "right", padx = 6)
-    tkpack(left, side = "left", fill = "both", expand = TRUE)
+    # 좌측(코드) : 우측(그림) = 3 : 2 (창 크기를 바꿔도 비율 유지)
+    tkgrid(left,  row = 0, column = 0, sticky = "nsew")
+    tkgrid(graph, row = 0, column = 1, sticky = "nsew", padx = 6)
+    tkgrid.columnconfigure(body, 0, weight = 3, uniform = "cols")
+    tkgrid.columnconfigure(body, 1, weight = 2, uniform = "cols")
+    tkgrid.rowconfigure(body, 0, weight = 1)
+    tkwm.geometry(win, paste0(total_w, "x", total_h))
 
     editor_text <- function() tclvalue(tkget(code, "1.0", "end-1c"))
     set_editor <- function(text) {
@@ -950,7 +961,7 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
       old <- photo
       if (is.null(file)) {
         photo <<- NULL
-        tkconfigure(graph, image = "", wraplength = width, text = message)
+        tkconfigure(graph, image = "", wraplength = gw, text = message)
       } else {
         photo <<- tkimage.create("photo", file = file)
         tkconfigure(graph, image = photo, text = "")
@@ -966,7 +977,7 @@ ggplot(mtcars, aes(x=wt, y=mpg)) +
       tcl("update", "idletasks")
       on.exit(tkconfigure(win, cursor = ""))
       error <- tryCatch({
-        images[[names(pages)[i]]] <<- draw_code(texts[[i]], width, height)
+        images[[names(pages)[i]]] <<- draw_code(texts[[i]], gw, gh)
         NULL
       }, error = function(e) conditionMessage(e))
       if (is.null(error)) {
