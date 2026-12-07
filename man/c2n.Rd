@@ -1,15 +1,14 @@
-\name{comp22}
-\alias{comp22}
+\name{c2n}
+\alias{c2n}
 \title{Converting character into numbers}
 \usage{
-comp22()
+c2n
 }
 \description{
 Converting character into numbers
 }
 \examples{
 
-## Full version: df<-df[complete.cases(df), ]
-## Short version: df<-comp22(df)
-
+## a<-c('i', 'created', 'aj412s', 'package')
+   c2n(a)
 }
