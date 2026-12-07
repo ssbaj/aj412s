@@ -1,5 +1,7 @@
 # e_statistics() : 통계분석 R 명령문을 팝업창에서 한 주제씩 설명
 #   Next ▶ : 다음 설명,  ◀ Prev : 이전 설명,  목록 : 원하는 주제로 이동
+#   본문: 마우스로 드래그해 선택 후 Ctrl+C (우클릭 메뉴, '명령문 복사', '본문 전체 복사' 버튼도 가능)
+#   Alt+←/→ : 이전/다음 설명 (본문을 클릭한 뒤에는 ←/→ 가 본문 안에서의 이동에 쓰임)
 #   내용: 기초통계, 확률, t검정, 분산분석, 카이자승, 회귀분석, 로짓, 다항로짓
 e_statistics <- function(explaining = 0) {
 
@@ -344,14 +346,16 @@ print(prob_result))---")
     current <<- i
     p <- pages[[i]]
     tcltk::tclvalue(choice) <- titles[i]
-    tcltk::tkconfigure(view, state = "normal")
+    # 위젯은 항상 normal 상태로 두어 마우스 선택/Ctrl+C 복사가 가능하게 함
+    # (수정 방지는 아래 <Key> 바인딩에서 처리)
     tcltk::tkdelete(view, "1.0", "end")
     tcltk::tkinsert(view, "end", paste0(titles[i], "\n"), "title")
     tcltk::tkinsert(view, "end", "■ 설명\n", "head")
     tcltk::tkinsert(view, "end", paste0(p$explain, "\n"), "explain")
     tcltk::tkinsert(view, "end", "■ 명령문\n", "head")
     tcltk::tkinsert(view, "end", paste0(p$code, "\n"), "code")
-    tcltk::tkconfigure(view, state = "disabled")
+    tcltk::tkmark.set(view, "insert", "1.0")
+    tcltk::tkyview(view, "moveto", 0)
     tcltk::tkconfigure(counter, text = paste(i, "/", n))
     tcltk::tkconfigure(prev_button, state = if (i == 1L) "disabled" else "normal")
     tcltk::tkconfigure(next_button, state = if (i == n) "disabled" else "normal")
@@ -360,10 +364,43 @@ print(prob_result))---")
 
   next_page <- function() show(current + 1L)
   prev_page <- function() show(current - 1L)
-  copy_code <- function() {
+  to_clipboard <- function(text) {
     tcltk::tkclipboard.clear()
-    tcltk::tkclipboard.append(pages[[current]]$code)
+    tcltk::tkclipboard.append(text)
   }
+  copy_code <- function() to_clipboard(pages[[current]]$code)          # 명령문만
+  copy_all  <- function() to_clipboard(                                # 본문 전체
+    tcltk::tclvalue(tcltk::tkget(view, "1.0", "end-1c")))
+  copy_selection <- function() {                                       # 선택한 부분
+    tcltk::tkfocus(view)
+    tcltk::tcl("event", "generate", view, "<<Copy>>")
+  }
+  select_all <- function() {
+    tcltk::tkfocus(view)
+    tcltk::tktag.add(view, "sel", "1.0", "end")
+  }
+
+  # 본문은 선택/복사만 가능하고, 내용 수정은 막음
+  #  - 이동키, Ctrl(Cmd)+A/C 는 허용, 그 외 키 입력은 차단
+  tcltk::tkbind(view, "<Key>", paste0(
+    "if {[lsearch {Left Right Up Down Home End Prior Next Shift_L Shift_R ",
+    "Control_L Control_R Alt_L Alt_R Meta_L Meta_R Command} %K] < 0 && ",
+    "!(((%s & 12) != 0) && [lsearch {a c A C} %K] >= 0)} {break}"))
+  for (ev in c("<<Paste>>", "<<Cut>>", "<<PasteSelection>>", "<<Clear>>",
+               "<<Undo>>", "<<Redo>>"))
+    tcltk::tkbind(view, ev, "break")
+
+  # 마우스 오른쪽 버튼 메뉴
+  ctx_menu <- tcltk::tkmenu(view, tearoff = FALSE)
+  tcltk::tkadd(ctx_menu, "command", label = "선택한 부분 복사 (Ctrl+C)", command = copy_selection)
+  tcltk::tkadd(ctx_menu, "command", label = "전체 선택 (Ctrl+A)", command = select_all)
+  tcltk::tkadd(ctx_menu, "separator")
+  tcltk::tkadd(ctx_menu, "command", label = "명령문만 복사", command = copy_code)
+  tcltk::tkadd(ctx_menu, "command", label = "본문 전체 복사", command = copy_all)
+  popup_menu <- function(X, Y) tcltk::tcl("tk_popup", ctx_menu, as.integer(X), as.integer(Y))
+  tcltk::tkbind(view, "<Button-3>", popup_menu)
+  tcltk::tkbind(view, "<Button-2>", popup_menu)          # macOS
+  tcltk::tkbind(view, "<Control-Button-1>", popup_menu)  # macOS
 
   prev_button <- tcltk::ttkbutton(bottom, text = "◀ Prev", command = prev_page)
   next_button <- tcltk::ttkbutton(bottom, text = "Next ▶", command = next_page)
@@ -371,15 +408,21 @@ print(prob_result))---")
   tcltk::tkpack(prev_button, side = "right", padx = 3)
   tcltk::tkpack(tcltk::ttkbutton(bottom, text = "명령문 복사", command = copy_code),
                 side = "left", padx = 3)
+  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "본문 전체 복사", command = copy_all),
+                side = "left", padx = 3)
   tcltk::tkpack(tcltk::ttkbutton(bottom, text = "닫기",
                                  command = function() tcltk::tkdestroy(win)),
                 side = "left", padx = 3)
 
   tcltk::tkbind(combo, "<<ComboboxSelected>>",
                 function() show(match(tcltk::tclvalue(choice), titles)))
-  tcltk::tkbind(win, "<Right>", next_page)
-  tcltk::tkbind(win, "<Left>", prev_page)
-  tcltk::tkbind(win, "<Return>", next_page)
+  # 본문(view)에 포커스가 있으면 방향키는 본문 안에서의 이동/선택에 사용
+  text_has_focus <- function() identical(tcltk::tclvalue(tcltk::tkfocus()), as.character(view$ID))
+  tcltk::tkbind(win, "<Right>", function() if (!text_has_focus()) next_page())
+  tcltk::tkbind(win, "<Left>", function() if (!text_has_focus()) prev_page())
+  tcltk::tkbind(win, "<Return>", function() if (!text_has_focus()) next_page())
+  tcltk::tkbind(win, "<Alt-Right>", next_page)   # 어디서든 다음/이전 설명
+  tcltk::tkbind(win, "<Alt-Left>", prev_page)
 
   show(1L)
   tcltk::tkraise(win)
