@@ -111,22 +111,28 @@ datalist<-list(x, df)
 datalist[[1]]
 datalist[[2]]$income)---"),
 
-  page("변수에 설명(label) 추가, 부분 선택",
+  page("Data솎아내기/변수에 설명(label) 추가",
 r"---(Hmisc 패키지의 label()로 변수에 설명을 붙일 수 있습니다.
 df[행조건, 열번호] 형식으로 원하는 행과 열만 골라냅니다.
 열번호 앞의 마이너스(-)는 해당 변수를 삭제한다는 뜻입니다.)---",
 r"---(library(aj412s2)
-library(Hmisc)
+library(dplyr)
 
+df2<-df[ ,-c(1,3)]  # 첫 번째, 세 번째 변수를 삭제
+또는, delcol22(df, 변수명1, 변수명3)
+
+df2<-df[df$gender=='남', ]
+또는, df2 <- df %>% filter(gender!='남')
+
+df2<-df[df$gender=='남', c(2, 3)]
+df2<-df[df$id>=3, c(2, 3)]
+또는, df2 <- df %>% filter(id>=3) %>% select(변수명2, 변수명3)
+
+library(Hmisc)
 df<-BasicData
 label(df$id) <- '피조사자 ID'
 label(df$gender) <- '성별'
-label(df$income) <- '소득'
-
-df2<-df[ ,-c(1,3)]  # 첫 번째, 세 번째 변수를 삭제
-df2<-df[df$gender=='남', ]
-df2<-df[df$gender=='남', c(2, 3)]
-df2<-df[df$id>=3, c(2, 3)])---"),
+label(df$income) <- '소득' )---"),
 
   page("table로 막대그래프, 행/열의 합과 평균",
 r"---(table()은 범주별 빈도수를 계산하며, 그 결과를 barplot()에 넣어 막대그래프를 그립니다.

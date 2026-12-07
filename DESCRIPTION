@@ -1,12 +1,12 @@
 Package: aj412s
 Type: Package
 Title: What the Package Does (Title Case)
-Version: 0.1.39
+Version: 0.1.40
 Authors@R: c(
     person(
-      "Jane", "Doe",
-      email = "jane@example.com",
-      role = c("aut", "cre")
+      "BAE",
+      email = "BAE@example.com",
+      role = c("Author")
     )
   )
 Description: More about what it does (maybe more than one line).
