@@ -553,7 +553,8 @@ area<-c(11, 12, 14, 15, 23, 25, 34, 35, 39)
 df<-data.frame(cbind(id, type, area, useless))
 df$area<-as.numeric(df$area)     # area의 데이터를 숫자로 지정
 
-df<-sel22(df, id, type, area)    # df에서 id, type, area만 솎아내기)---"),
+df2<-df%>%select(id, type, area)
+또는, df2<-sel22(df, id, type, area)    # df에서 id, type, area만 솎아내기)---"),
 
   page("wide/long CASE 1: wide format",
 r"---(pivot_wider()로 type의 값(주거, 상업, 공업, 녹지)을 각각의 열로 펼칩니다.
@@ -669,7 +670,7 @@ r"---(# 터미널에서 실행
 # git push origin main      # 또는 master
 
 # R 콘솔에서 실행
-devtools::install_github('ssbaj/aj412s2')
+remotes::install_github('ssbaj/aj412s2')
 usethis::use_data(데이터셋))---")
   )
 

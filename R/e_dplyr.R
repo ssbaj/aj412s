@@ -26,9 +26,9 @@ df <- data.frame(
   v1     = c(1, 2, 3, 4, 5, 1, 2, 3)
   )
   
-  df %>% group_by(브랜드) %>% summarize(편의성평균=mean(conv,na.rm=T), 자료수=n(), .groups='drop')  
+  df2 %>% group_by(브랜드) %>% summarize(편의성평균=mean(conv,na.rm=T), 자료수=n(), .groups='drop')  
 
-  NewDataset <- df %>% select(브랜드, 성별)  
+  df3 <- df %>% select(브랜드, 성별)  
 )---"),
 
   page("filter()와 grepl(): 예제 데이터",
@@ -65,7 +65,8 @@ r"---(df %>% group_by(브랜드) %>%
    데이터셋 %>% group_by(브랜드) %>% summarize(mean(가격만족도, na.rm=T))  
     
 ## 동일한 자료를 addr로 집계하고 동일한 대표 자료명은 첫 번째 자료명으로 설정
-  new_df2 <- new_df %>% group_by(addr) %>%  
+  
+    df <- same_addr_apt %>% group_by(addr) %>%  
      summarize( 평균거래금액만원 = mean(거래금액만원, na.rm = TRUE),     
                 건물명 = first(건물명),   # 그룹 내 동일한 값    
                 addr = first(addr),   # 그룹 내 동일한 값  
@@ -90,6 +91,8 @@ r"---(df$brand_se <- recode(df$브랜드, 'KIA' = '기아', 'HD' = '현대')
 df$new_v1 <- recode_values(df$v1, 1~4, 2~3, 3~2, 4~1, 5~NA)
 
 df[ , c('v1', 'new_v1')])
+
+또는, df2<-recoding(df, v1) # 입력값이 없으면 NA로, 새 값을 입력하면 새 값으로 변경
 
 )---"),
 
@@ -174,7 +177,11 @@ r"---(df <- rename(df, 새변수명=편의성)
 df
 
 colnames(df)[4] <- '편의성'    # 컬럼번호로 변경
-df)---"),
+df
+
+또는, df<-renaming(df)
+
+)---"),
 
   page("aggregate() vs group_by() + summarize()",
 r"---(그룹별 평균은 R 기본 함수 aggregate()로도, dplyr로도 계산할 수 있습니다.
