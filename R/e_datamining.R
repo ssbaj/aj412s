@@ -13,7 +13,7 @@ e_datamining <- function(explaining = 0) {
 r"---(GitHub에 올려 둔 패키지를 설치합니다.
 devtools 패키지의 install_github() 함수에 '계정/저장소' 이름을 지정합니다.)---",
 r"---(devtools::install_github('ssbaj/aj412s2')
-devtools::install_github('ssbaj/dfclass'))---"),
+remotes::install_github('ssbaj/dfclass'))---"),
 
   page("Working folder 위치 확인/지정",
 r"---(Working folder는 R이 파일을 읽고 저장하는 기본 폴더입니다.
