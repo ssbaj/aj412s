@@ -29,16 +29,21 @@ library(dplyr)
 df %>% summarize(평균=mean(inc, na.rm=T)))---"),
 
   page("기초: 기술통계 with jmv",
-r"---(jmv::descriptives()는 여러 변수의 기술통계를 한 번에 계산합니다.
+r"---(desc22()는 여러 변수의 기술통계를 한 번에 계산합니다.
 freq는 빈도표(범주형 변수), bar는 막대그래프, hist는 히스토그램,
 dens는 밀도곡선, violin은 바이올린 그림, skew와 kurt는 왜도와 첨도 옵션입니다.)---",
 r"---(library(aj412s)
 df<-BasicData
 df$gender<-as.factor(df$gender)
 
+방법1:
+desc22(df)
+
+방법2:
+library(jmv)
 jmv::descriptives(
   data = df,
-  vars = c(gender, inc, debt),
+  vars = c(expend, debt),
   skew = FALSE,
   kurt = FALSE,
   freq = TRUE,
