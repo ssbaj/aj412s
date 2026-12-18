@@ -221,8 +221,6 @@ df<-BasicData
             family = binomial(link = 'logit'),
             data=df, subset=(age<=5 & edu<=4)))---"),
 
-summary(result)
-
   page("로짓: 확률 계산",
 r"---(상수항에는 1, 각 독립변수에는 원하는 값을 지정해 회귀계수와 곱한 뒤 합합니다.
 이 합(z)을 exp(z)/(1+exp(z))에 넣으면 확률이 됩니다.)---",
