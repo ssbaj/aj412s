@@ -9,6 +9,6 @@ Recoding coding values
 }
 \examples{
 
-df<-recoding(df, 변수명)
+df$변수명<-recoding(df, 변수명)
 
 }

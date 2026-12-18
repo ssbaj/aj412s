@@ -3,8 +3,8 @@ recoding<-function(name_dataset,  select_columns ) {
 if (base::missing(name_dataset)) {
         cat("\033[1;32m# 명령문 예제 -------- \033[0m ", '\n')
 		cat("\033[1;32m  df<-as.data.frame(df) \033[0m ", '\n')
-		cat("\033[1;32m  미싱데이토로 표시한다면 NA 입력 \033[0m ", '\n')
-        return( cat("\033[1;32m  df<-recoding(df, 변수명) \033[0m ", '\n') )
+		cat("\033[1;32m  미싱데이터로 표시하려면 NA 입력 \033[0m ", '\n')
+        return( cat("\033[1;32m  df$변수명<-recoding(df, 변수명) \033[0m ", '\n') )
     }
 
 cat("\033[1;31m## 문자 레코드를 숫자로 바꾸기 --------\033[0m ", '\n')
@@ -45,33 +45,28 @@ for(i in 1:n){
 tmp_unique<-sort(unique(origindata))
 tmp_unique_count<-length(tmp_unique)
 origindata2<-rep(NA, n)
-cat( 'The variable is defined as :', class(origindata)  , '\n')
-cat("values in the '", colnames(name_dataset)[select_columns], "' is ",'\n')
-cat('----------------------', '\n')
-print(tmp_unique)
-cat('----------------------', '\n')
+cat( '  The variable is defined as :', class(origindata)  , '\n')
+cat("  values in the '", colnames(name_dataset)[select_columns], "' are : ",'\n')
+cat('  ----------------------', '\n')
+cat("  "); print(tmp_unique)
+cat('  ----------------------', '\n')
 cat(' ', '\n')
 
 if( class(origindata)=="character") {
   for(j_count in 1:tmp_unique_count){
-    cat(tmp_unique[j_count])
-    input_number<-readline("Change it to :")
+    input_number<-readline(paste0("Origin: ", tmp_unique[j_count], " -> Change the origin into : "))
     origindata2[origindata==tmp_unique[j_count]]<-input_number
   }  }
 
 
 if( class(origindata)=="numeric" | class(origindata)=="integer" ) {
   for(j_count in 1:tmp_unique_count){
-    cat(tmp_unique[j_count])
-    input_number<-readline("Change it to :")
+    input_number<-readline(paste0("Origin: ", tmp_unique[j_count], " -> Change the origin into : "))
     origindata2[origindata==tmp_unique[j_count]]<-input_number
   }  }
 
-  name_dataset2<-cbind(name_dataset, origindata2)
-  colnames(name_dataset2)[k+1] <- paste0(colnames(name_dataset[select_columns]), "_se" , sep='')
-  
-  suppressWarnings( ifelse( !is.na(unique(as.numeric(name_dataset2[,k+1] ))),  ( name_dataset2[ ,k+1]<-as.numeric(name_dataset2[,k+1]) ) , (name_dataset2[,k+1]) ) )
-
-  return(name_dataset2)
+  # 입력값 "NA"나 빈 입력은 미싱데이터로, 모두 숫자이면 숫자 벡터로 반환 (df$conv <- recoding(df, conv))
+  origindata2[origindata2 %in% c("NA", "")] <- NA
+  num <- suppressWarnings(as.numeric(origindata2))
+  if (all(is.na(num) == is.na(origindata2))) num else origindata2
 }
-

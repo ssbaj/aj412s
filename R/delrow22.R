@@ -1,14 +1,12 @@
 # delrow22.R
 # 사용법:
 #   source("delrow22.R")
-#   delrow22(df, 3)          # df <- df[-3, ]
-#   delrow22(df, c(3, 5, 8)) # df <- df[-c(3, 5, 8), ]
-#   delrow22(df, 3, run = FALSE) # 명령문만 출력하고 실행은 하지 않는다
+#   df2 <- delrow22(df, c(1:3)) # df는 그대로 두고, 1~3행을 뺀 새 data.frame을 df2에 저장
+#   df2 <- delrow22(df, 3)
 #
-# data.frame 이름과 행번호를 주면 해당 행을 삭제하는 R 명령문을 만들어
-# 화면에 출력한 뒤 바로 실행하여 df에서 해당 행을 삭제하고 행 이름을 1번부터 다시 매긴다 (run = FALSE면 출력만).
+# 해당 행을 삭제한 data.frame을 반환하고 행 이름을 1번부터 다시 매긴다 (원본 df는 변경되지 않음).
 
-delrow22 <- function(df, rows, run = TRUE) {
+delrow22 <- function(df, rows) {
 
 if (base::missing(df)) {
 cat(" \033[1;31m# Original 명령문 ---------- \033[0m", '\n' )
@@ -17,8 +15,8 @@ cat(" \033[1;32m  new_df <- df[ -c(3, 5, 8) , ] \033[0m", '\n' )
 cat(" \033[1;32m   \033[0m", '\n' )
 cat(" \033[1;32m  To delete rows from data set, use following command  \033[0m", '\n' )
 cat(" \033[1;31m# delrow 명령문 ---------- \033[0m", '\n' )
-cat(" \033[1;32m  new_df <- delrow(df, 3)  \033[0m", '\n' )
-cat(" \033[1;32m  new_df <- delrow(df, c(3, 5, 8) ) \033[0m", '\n' )
+cat(" \033[1;32m  new_df <- delrow22(df, 3)  \033[0m", '\n' )
+cat(" \033[1;32m  new_df <- delrow22(df, c(3, 5, 8) ) \033[0m", '\n' )
 return( invisible(NULL) )  }
 
 
@@ -31,9 +29,10 @@ return( invisible(NULL) )  }
 
   idx <- if (length(rows) == 1) as.character(rows)
          else sprintf("c(%s)", paste(rows, collapse = ", "))
-  cmd <- sprintf("%s <- %s[-%s, , drop = FALSE]; rownames(%s) <- NULL", dname, dname, idx, dname)
+  cat(sprintf("  new_df <- %s[-%s, , drop = FALSE]; rownames(new_df) <- NULL", dname, idx), "\n")
 
-  cat(cmd, "\n")
-  if (run) eval(parse(text = cmd), envir = parent.frame())
-  invisible(cmd)
+  # 원본 df는 바꾸지 않고, 행을 삭제한 새 data.frame을 반환한다
+  out <- df[-rows, , drop = FALSE]
+  rownames(out) <- NULL
+  out
 }

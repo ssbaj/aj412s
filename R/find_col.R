@@ -2,7 +2,14 @@ find_col <- function (dataset_name, ...)
 {
 
  if (base::missing(dataset_name)) {
-       return(cat("  find_col(데이터셋, 변수명1, 변수명2) "))
+cat("  find_col(데이터셋, 변수명1, 변수명2) ", "\n")
+cat("  find_col(df, age35_39세, age100.) ", "\n")
+cat(" #---------------- ", "\n")
+cat("       Name      ColNo ", "\n")
+cat("  1 age35_39세    10 ", "\n")
+cat("  2    age100.    23 ", "\n")
+cat(" #---------------- ", "\n")
+	   return(cat(" ", "\n"))
     }
 
 r = c()

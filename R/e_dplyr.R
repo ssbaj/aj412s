@@ -1,5 +1,8 @@
 # e_dplyr() : dplyr 명령문을 팝업창에서 한 주제씩 설명
 #   Next ▶ : 다음 설명,  ◀ Prev : 이전 설명,  목록 : 원하는 주제로 이동
+#   복사: '■ 설명' / '■ 명령문' 제목을 클릭하면 그 블록 전체가 선택됨 -> Ctrl+C
+#         (드래그 선택, 우클릭 메뉴, '설명 복사'/'명령문 복사'/'본문 전체 복사' 버튼도 가능)
+#   Alt+←/→ : 이전/다음 설명 (본문을 클릭한 뒤에는 ←/→ 가 본문 안에서의 이동에 쓰임)
 e_dplyr <- function(explaining = 0) {
 
   if (explaining != 0) return(invisible(NULL))
@@ -80,19 +83,19 @@ r"---(df %>% group_by(브랜드) %>%
   )---"),
 
   page("recode() recode_values()",
-r"---(recode()는 변수의 이전 값을 새 값으로 바꿉니다. 형식은 '이전값' = '새값'입니다.
-recode()는 파이프(%>%) 명령문을 사용하지 않고 df$변수명으로 지정합니다.
-recode_values()는 '이전값 ~ 새값' 형식으로 값을 바꿉니다.
-아래는 1과 4, 2와 3을 서로 바꾸고 5는 NA로 처리합니다.
-recode_values()도 파이프 명령문을 사용하지 않습니다.
-dplyr 1.2.0 이상에서 사용할 수 있습니다.)---",
+r"---(recode()는 변수의 이전 값을 새 값으로 바꾼다
+recode()는 '이전값 ~ 새값' 형식으로 값을 바꾼다
+recode()는 파이프(%>%) 명령문을 사용하지 않는다. 변수는 'df$변수명'으로 지정한다
+
+recode_values()는 '이전값 ~ 새값' 형식으로 숫자를 바꾼다
+recode_values()도 파이프 명령문을 사용하지 않는다. 
+dplyr 1.2.0 이상부터 포함된 명령문이다)---",
+
 r"---(df$brand_se <- recode(df$브랜드, 'KIA' = '기아', 'HD' = '현대')
 
-df$new_v1 <- recode_values(df$v1, 1~4, 2~3, 3~2, 4~1, 5~NA)
+df$연령대 <- recode_values(df$연령대, 1~4, 2~3, 3~2, 4~1, 5~NA)
 
-df[ , c('v1', 'new_v1')])
-
-또는, df2<-recoding(df, v1) # 입력값이 없으면 NA로, 새 값을 입력하면 새 값으로 변경
+또는, df$연령대<-recoding(df, 연령대) # 입력값이 없으면 NA로, 새 값을 입력하면 새 값으로 변경
 
 )---"),
 
@@ -201,7 +204,7 @@ r"---(paste0()로 시군구와 번지를 결합해 주소(addr) 변수를 만듭
 as.numeric()으로 숫자로 바꿉니다. 아래 데이터는 가상의 예제입니다.)---",
 r"---(library(dplyr)
 
-new_df <- data.frame(
+df <- data.frame(
   시군구       = c('용인시 수지구 상현동', '용인시 수지구 상현동', '수원시 영통구 이의동'),
   번지         = c('100', '100', '200'),
   거래금액만원 = c('55,000', '57,000', '82,000'),
@@ -212,10 +215,10 @@ new_df <- data.frame(
   lat_y        = c(37.30, 37.30, 37.29)
   )
 
-new_df$addr <- paste0(new_df$시군구, ' ', new_df$번지)
-new_df$거래금액만원 <- gsub(',', '', new_df$거래금액만원)
-new_df$거래금액만원 <- as.numeric(new_df$거래금액만원)
-new_df)---"),
+df$addr <- paste0(df$시군구, ' ', df$번지) # ' '은 blank를 만든다
+df$거래금액만원 <- gsub(',', '', df$거래금액만원)
+df$거래금액만원 <- as.numeric(df$거래금액만원)
+df)---"),
 
   page("실거래가 자료: 주소별 요약",
 r"---(addr별로 묶어 평균 거래금액과 거래수를 계산합니다.
@@ -277,23 +280,31 @@ new_df2)---")
                          spacing3 = 10)
   tcltk::tktag.configure(view, "head", font = "Arial 11 bold", foreground = "#E65100",
                          spacing1 = 8, spacing3 = 4)
+  tcltk::tktag.configure(view, "head_explain", underline = TRUE)   # 클릭하면 해당 블록 선택
+  tcltk::tktag.configure(view, "head_code", underline = TRUE)
   tcltk::tktag.configure(view, "explain", font = "Arial 11", spacing3 = 3)
   tcltk::tktag.configure(view, "code", background = "#F1F3F4", foreground = "#1B5E20",
                          lmargin1 = 12, lmargin2 = 12)
+  # 명령문(code) 태그의 배경/글자색이 선택 표시를 가리지 않도록 sel 태그를 맨 위로 올림
+  tcltk::tkconfigure(view, selectbackground = "#1976D2", selectforeground = "white",
+                     inactiveselectbackground = "#1976D2")
+  tcltk::tcl(view, "tag", "raise", "sel")
 
   show <- function(i) {
     i <- min(n, max(1L, as.integer(i)))
     current <<- i
     p <- pages[[i]]
     tcltk::tclvalue(choice) <- titles[i]
-    tcltk::tkconfigure(view, state = "normal")
+    # 위젯은 항상 normal 상태로 두어 마우스 선택/Ctrl+C 복사가 가능하게 함
+    # (수정 방지는 아래 <Key> 바인딩에서 처리)
     tcltk::tkdelete(view, "1.0", "end")
     tcltk::tkinsert(view, "end", paste0(titles[i], "\n"), "title")
-    tcltk::tkinsert(view, "end", "■ 설명\n", "head")
+    tcltk::tkinsert(view, "end", "■ 설명\n", "head head_explain")
     tcltk::tkinsert(view, "end", paste0(p$explain, "\n"), "explain")
-    tcltk::tkinsert(view, "end", "■ 명령문\n", "head")
+    tcltk::tkinsert(view, "end", "■ 명령문\n", "head head_code")
     tcltk::tkinsert(view, "end", paste0(p$code, "\n"), "code")
-    tcltk::tkconfigure(view, state = "disabled")
+    tcltk::tkmark.set(view, "insert", "1.0")
+    tcltk::tkyview(view, "moveto", 0)
     tcltk::tkconfigure(counter, text = paste(i, "/", n))
     tcltk::tkconfigure(prev_button, state = if (i == 1L) "disabled" else "normal")
     tcltk::tkconfigure(next_button, state = if (i == n) "disabled" else "normal")
@@ -302,16 +313,78 @@ new_df2)---")
 
   next_page <- function() show(current + 1L)
   prev_page <- function() show(current - 1L)
-  copy_code <- function() {
+  to_clipboard <- function(text) {
     tcltk::tkclipboard.clear()
-    tcltk::tkclipboard.append(pages[[current]]$code)
+    tcltk::tkclipboard.append(text)
   }
+  copy_explain <- function() to_clipboard(pages[[current]]$explain)    # 설명문 블록
+  copy_code <- function() to_clipboard(pages[[current]]$code)          # 명령문 블록
+  copy_all  <- function() to_clipboard(                                # 본문 전체
+    tcltk::tclvalue(tcltk::tkget(view, "1.0", "end-1c")))
+  copy_selection <- function() {                                       # 선택한 부분
+    tcltk::tkfocus(view)
+    tcltk::tcl("event", "generate", view, "<<Copy>>")
+  }
+  # 설명문/명령문 블록 전체를 선택(하이라이트) -> Ctrl+C 로 복사
+  select_block <- function(tag) {
+    r <- as.character(tcltk::tcl(view, "tag", "ranges", tag))
+    if (length(r) < 2) return(invisible(NULL))
+    tcltk::tkfocus(view)
+    tcltk::tktag.remove(view, "sel", "1.0", "end")
+    tcltk::tktag.add(view, "sel", r[1], r[2])
+    tcltk::tcl(view, "tag", "raise", "sel")
+    tcltk::tksee(view, r[1])
+    invisible(NULL)
+  }
+  # 클릭 처리가 끝난 뒤(기본 클릭 동작이 선택을 지우므로) 블록을 선택
+  select_block_later <- function(tag) tcltk::tcl("after", 10, function() select_block(tag))
+  tcltk::tktag.bind(view, "head_explain", "<Button-1>", function() select_block_later("explain"))
+  tcltk::tktag.bind(view, "head_code", "<Button-1>", function() select_block_later("code"))
+  for (tg in c("head_explain", "head_code")) {
+    tcltk::tktag.bind(view, tg, "<Enter>", function() tcltk::tkconfigure(view, cursor = "hand2"))
+    tcltk::tktag.bind(view, tg, "<Leave>", function() tcltk::tkconfigure(view, cursor = "xterm"))
+  }
+
+  select_all <- function() {
+    tcltk::tkfocus(view)
+    tcltk::tktag.add(view, "sel", "1.0", "end")
+  }
+
+  # 본문은 선택/복사만 가능하고, 내용 수정은 막음
+  #  - 이동키, Ctrl(Cmd)+A/C 는 허용, 그 외 키 입력은 차단
+  tcltk::tkbind(view, "<Key>", paste0(
+    "if {[lsearch {Left Right Up Down Home End Prior Next Shift_L Shift_R ",
+    "Control_L Control_R Alt_L Alt_R Meta_L Meta_R Command} %K] < 0 && ",
+    "!(((%s & 12) != 0) && [lsearch {a c A C} %K] >= 0)} {break}"))
+  for (ev in c("<<Paste>>", "<<Cut>>", "<<PasteSelection>>", "<<Clear>>",
+               "<<Undo>>", "<<Redo>>"))
+    tcltk::tkbind(view, ev, "break")
+
+  # 마우스 오른쪽 버튼 메뉴
+  ctx_menu <- tcltk::tkmenu(view, tearoff = FALSE)
+  tcltk::tkadd(ctx_menu, "command", label = "선택한 부분 복사 (Ctrl+C)", command = copy_selection)
+  tcltk::tkadd(ctx_menu, "command", label = "전체 선택 (Ctrl+A)", command = select_all)
+  tcltk::tkadd(ctx_menu, "separator")
+  tcltk::tkadd(ctx_menu, "command", label = "설명문 블록 선택", command = function() select_block("explain"))
+  tcltk::tkadd(ctx_menu, "command", label = "명령문 블록 선택", command = function() select_block("code"))
+  tcltk::tkadd(ctx_menu, "separator")
+  tcltk::tkadd(ctx_menu, "command", label = "설명문 복사", command = copy_explain)
+  tcltk::tkadd(ctx_menu, "command", label = "명령문 복사", command = copy_code)
+  tcltk::tkadd(ctx_menu, "command", label = "본문 전체 복사", command = copy_all)
+  popup_menu <- function(X, Y) tcltk::tcl("tk_popup", ctx_menu, as.integer(X), as.integer(Y))
+  tcltk::tkbind(view, "<Button-3>", popup_menu)
+  tcltk::tkbind(view, "<Button-2>", popup_menu)          # macOS
+  tcltk::tkbind(view, "<Control-Button-1>", popup_menu)  # macOS
 
   prev_button <- tcltk::ttkbutton(bottom, text = "◀ Prev", command = prev_page)
   next_button <- tcltk::ttkbutton(bottom, text = "Next ▶", command = next_page)
   tcltk::tkpack(next_button, side = "right", padx = 3)
   tcltk::tkpack(prev_button, side = "right", padx = 3)
+  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "설명 복사", command = copy_explain),
+                side = "left", padx = 3)
   tcltk::tkpack(tcltk::ttkbutton(bottom, text = "명령문 복사", command = copy_code),
+                side = "left", padx = 3)
+  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "본문 전체 복사", command = copy_all),
                 side = "left", padx = 3)
   tcltk::tkpack(tcltk::ttkbutton(bottom, text = "닫기",
                                  command = function() tcltk::tkdestroy(win)),
@@ -319,9 +392,13 @@ new_df2)---")
 
   tcltk::tkbind(combo, "<<ComboboxSelected>>",
                 function() show(match(tcltk::tclvalue(choice), titles)))
-  tcltk::tkbind(win, "<Right>", next_page)
-  tcltk::tkbind(win, "<Left>", prev_page)
-  tcltk::tkbind(win, "<Return>", next_page)
+  # 본문(view)에 포커스가 있으면 방향키는 본문 안에서의 이동/선택에 사용
+  text_has_focus <- function() identical(tcltk::tclvalue(tcltk::tkfocus()), as.character(view$ID))
+  tcltk::tkbind(win, "<Right>", function() if (!text_has_focus()) next_page())
+  tcltk::tkbind(win, "<Left>", function() if (!text_has_focus()) prev_page())
+  tcltk::tkbind(win, "<Return>", function() if (!text_has_focus()) next_page())
+  tcltk::tkbind(win, "<Alt-Right>", next_page)   # 어디서든 다음/이전 설명
+  tcltk::tkbind(win, "<Alt-Left>", prev_page)
 
   show(1L)
   tcltk::tkraise(win)
