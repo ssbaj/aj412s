@@ -16,9 +16,9 @@ devtools 패키지의 install_github() 함수에 '계정/저장소' 이름을 �
 r"---(devtools::install_github('ssbaj/aj412s')
 
 # 또는... 
-remotes::install_github('ssbaj/aj412s')
+remotes::install_github('ssbaj/aj412s', force=T)
 
-remotes::install_github('ssbaj/dfsclass'))---"),
+remotes::install_github('ssbaj/dfsclass', force=T))---"),
 
 
   page("Working folder 위치 확인/지정",
