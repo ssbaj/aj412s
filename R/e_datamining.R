@@ -68,6 +68,15 @@ sink('결과저장.txt')
 # ... 화면 스크롤 ...
 sink()
 
+# 기본 plot
+plot(df$inc, df$expend, type='p', pch=16, col='blue')
+par(new=T)
+plot(df$inc, df$expend, type='l', col='red')
+
+# 또는... 
+library(aj412s)
+plot22(df, inc, expend, type='p', pch=16, col='blue', new=T)
+plot22(df, inc, expend, type='l', col='red')
 )---"),
 
   page("변수값 종류 확인: unique()",
@@ -76,19 +85,18 @@ r"---(unique()는 변수에 들어 있는 서로 다른 값을 한 번씩만 보
 r"---(library(aj412s)
 df<-BasicData
 unique(df$conv)
-
 )---"),
 
   page("벡터 만들기",
 r"---(벡터는 같은 속성의 값을 한 줄로 묶은 R의 기본 자료형입니다.
 c()는 값을 결합하고, rep()는 반복하며, seq()는 일정한 간격의 수열을 만듭니다.
-x4[x4>3]처럼 대괄호에 조건을 넣으면 조건에 맞는 값만 골라냅니다.)---",
+mydata[mydata>3]처럼 대괄호에 조건을 넣으면 조건에 맞는 값만 골라냅니다.)---",
 r"---(x1 <- c(1:10, 14, 21:24)
 x2 <- rep(8, 5)
 x3 <- rep(1:3, 2)
 
 mydata <- seq(1, 10, 0.5)
-mydata[ mydata > 3 ])---"),
+mydata[mydata>3] )---"),
 
   page("Sequence data 만들기",
 r"---(seq(시작값, 끝값, 간격)으로 수열을 만듭니다.
