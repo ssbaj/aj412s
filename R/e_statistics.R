@@ -1,5 +1,5 @@
 # e_statistics() : 통계분석 R 명령문을 팝업창에서 한 주제씩 설명
-#   왼쪽: 설명과 명령문(수정 가능), 오른쪽: 실행 결과.  Ctrl+Enter : 실행(선택한 부분이 있으면 그 부분만)
+#   왼쪽: 설명과 명령문(수정 가능), 오른쪽: 실행 결과.  Ctrl+Enter : 블럭 지정 부분 또는 커서가 있는 명령문 실행
 #   내용: 기초통계, 확률, t검정, 분산분석, 카이자승, 회귀분석, 로짓, 다항로짓
 e_statistics <- function(explaining = 0) {
 
@@ -336,10 +336,12 @@ Adata[index , ]
                        height = 25, values = as.tclObj(titles))
 
   # 왼쪽: 설명(읽기 전용) + 명령문(수정 가능)
-  left <- ttkframe(body)
-  explain <- tktext(left, width = 1, height = 7, wrap = "word", font = "Arial 11",
+  pw <- ttkpanedwindow(body, orient = "horizontal")   # 가운데 선을 끌어 좌/우 폭 조절
+  tkpack(pw, fill = "both", expand = TRUE)
+  left <- ttkframe(pw)
+  explain <- tktext(left, width = 1, height = 7, wrap = "word", font = "Arial 14",
                     padx = 8, pady = 4, background = "#FFF8E1")
-  code <- tktext(left, width = 1, height = 1, wrap = "none", font = "Consolas 12",
+  code <- tktext(left, width = 1, height = 1, wrap = "none", font = "Consolas 15",
                  undo = TRUE, autoseparators = TRUE, maxundo = -1)
   ys <- ttkscrollbar(left, orient = "vertical", command = function(...) tkyview(code, ...))
   xs <- ttkscrollbar(left, orient = "horizontal", command = function(...) tkxview(code, ...))
@@ -352,8 +354,8 @@ Adata[index , ]
   tkgrid.columnconfigure(left, 0, weight = 1)
 
   # 오른쪽: 실행 결과
-  right <- ttkframe(body)
-  out <- tktext(right, width = 1, height = 1, wrap = "none", font = "Consolas 11",
+  right <- ttkframe(pw)
+  out <- tktext(right, width = 1, height = 1, wrap = "none", font = "Consolas 14",
                 background = "#FAFAFA", padx = 6)
   oy <- ttkscrollbar(right, orient = "vertical", command = function(...) tkyview(out, ...))
   ox <- ttkscrollbar(right, orient = "horizontal", command = function(...) tkxview(out, ...))
@@ -366,11 +368,8 @@ Adata[index , ]
   tktag.configure(out, "cmd", foreground = "#0D47A1")
   tktag.configure(out, "err", foreground = "#C62828")
 
-  tkgrid(left,  row = 0, column = 0, sticky = "nsew")
-  tkgrid(right, row = 0, column = 1, sticky = "nsew", padx = 6)
-  tkgrid.columnconfigure(body, 0, weight = 1, uniform = "cols")
-  tkgrid.columnconfigure(body, 1, weight = 1, uniform = "cols")
-  tkgrid.rowconfigure(body, 0, weight = 1)
+  tkadd(pw, left, weight = 1)
+  tkadd(pw, right, weight = 1)
 
   editor_text <- function() tclvalue(tkget(code, "1.0", "end-1c"))
   set_editor <- function(text) {
@@ -415,11 +414,20 @@ Adata[index , ]
     invisible(NULL)
   }
 
-  # Ctrl+Enter: 선택한 부분이 있으면 그 부분만, 없으면 전체 실행
+  # Ctrl+Enter: 블럭 지정이 있으면 그 부분만, 없으면 커서가 있는 줄의 명령문만 실행
   run <- function() {
     texts[[current]] <<- editor_text()
     r <- as.character(tcl(code, "tag", "ranges", "sel"))
-    text <- if (length(r) >= 2) tclvalue(tkget(code, r[1], r[2])) else texts[[current]]
+    if (length(r) >= 2) {
+      text <- tclvalue(tkget(code, r[1], r[2]))          # 블럭 지정: 그 부분만
+    } else {                                              # 지정 없음: 커서가 있는 줄의 명령문만
+      ln <- as.integer(strsplit(tclvalue(tkindex(code, "insert")), ".", fixed = TRUE)[[1]][1])
+      text <- tclvalue(tkget(code, paste0(ln, ".0"), paste0(ln, ".end")))
+      ex <- tryCatch(parse(text = texts[[current]], keep.source = TRUE, encoding = "UTF-8"),
+                     error = function(e) NULL)
+      for (rf in attr(ex, "srcref"))   # 여러 줄에 걸친 명령문이면 그 명령문 전체
+        if (rf[1] <= ln && ln <= rf[3]) { text <- paste(as.character(rf), collapse = "\n"); break }
+    }
     tkconfigure(win, cursor = "watch")
     tcl("update", "idletasks")
     on.exit(tkconfigure(win, cursor = ""))
@@ -452,7 +460,7 @@ Adata[index , ]
   tkpack(ttkbutton(top, text = "명령문 복사", command = copy), side = "left", padx = 3)
   tkpack(tkbutton(top, text = "▶ RUN (Ctrl+Enter)", command = function() run(), bg = "#2E7D32",
                   fg = "white", activebackground = "#43A047", activeforeground = "white",
-                  font = "Arial 10 bold", padx = 12), side = "left", padx = 12)
+                  font = "Arial 13 bold", padx = 12), side = "left", padx = 12)
   tkpack(ttkbutton(top, text = "결과 지우기", command = out_clear), side = "left", padx = 3)
   tkpack(ttkbutton(top, text = "닫기", command = function() tkdestroy(win)), side = "right", padx = 3)
   tkpack(counter, side = "right", padx = 6)

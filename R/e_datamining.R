@@ -1,8 +1,6 @@
 # e_datamining() : 데이터마이닝 R 명령문을 팝업창에서 한 주제씩 설명
-#   Next ▶ : 다음 설명,  ◀ Prev : 이전 설명,  목록 : 원하는 주제로 이동
-#   복사: '■ 설명' / '■ 명령문' 제목을 클릭하면 그 블록 전체가 선택됨 -> Ctrl+C
-#         (드래그 선택, 우클릭 메뉴, '설명 복사'/'명령문 복사'/'본문 전체 복사' 버튼도 가능)
-#   Alt+←/→ : 이전/다음 설명 (본문을 클릭한 뒤에는 ←/→ 가 본문 안에서의 이동에 쓰임)
+#   왼쪽: 설명과 명령문(수정 가능), 오른쪽: 실행 결과.  Ctrl+Enter : 실행(선택한 부분이 있으면 그 부분만)
+#   Alt+←/→ : 이전/다음 설명
 e_datamining <- function(explaining = 0) {
 
   if (explaining != 0) return(invisible(NULL))
@@ -15,27 +13,59 @@ e_datamining <- function(explaining = 0) {
   page("패키지 설치",
 r"---(GitHub에 올려 둔 패키지를 설치합니다.
 devtools 패키지의 install_github() 함수에 '계정/저장소' 이름을 지정합니다.)---",
-r"---(devtools::install_github('ssbaj/aj412s2')
-remotes::install_github('ssbaj/dfclass'))---"),
+r"---(devtools::install_github('ssbaj/aj412s')
+
+# 또는... 
+remotes::install_github('ssbaj/aj412s')
+
+remotes::install_github('ssbaj/dfsclass'))---"),
+
 
   page("Working folder 위치 확인/지정",
-r"---(Working folder는 R이 파일을 읽고 저장하는 기본 폴더입니다.
-getwd()로 현재 위치를 확인하고, setwd()로 바꾸며, list.files()로 파일 목록을 봅니다.)---",
+r"---(Working folder는 csv파일, xlsx 파일을 읽고 저장하는 기본 폴더입니다.
+getwd()로 현재 위치를 확인하고, setwd()로 바꾸며, list.files()로 파일 목록을 봅니다.
+mydir()로 작업 폴더를 확인하고 변경할 수 있습니다)---",
 r"---(getwd()               # 현재 working folder 위치
-setwd('c:/dataPy')    # working folder 지정
-list.files()          # working folder의 파일 리스트)---"),
+setwd('c:/users/ajou/downloads')    # working folder 지정
+list.files()          # working folder의 파일 리스트
 
-  page("화면 출력: max.print=999 & 화면 출력의 저장: sink()",
+#또는,
+mydir() )---"),
+
+  page("화면 출력: max.print=99999 & 화면 출력의 저장: sink()",
 r"---(sink('파일명')을 실행하면 이후의 콘솔 출력이 화면 대신 파일에 저장됩니다.
 저장을 끝내려면 인수 없이 sink()를 한 번 더 실행합니다.)---",
 r"---(
-# 프린트 행의 갯수를 최대로 ---
+library(aj412s)
+# df<-files22()
+
+# aj412s의 내장데이터
+# BasicData, StudyExhaust, icecream, apt, AccountBalance, KoreaMacro
+# interestf, line_ggplot_example, same_addr_apt, zulke
+
+# dfsclass의 내장데이터
+# 설치 remotes::install_github('ssbaj/dfsclass', force=T)
+# df06 (df06_mdis_house_finance18) - 가계금융
+# df10 (df10_housing_status22) - 주택
+# df11 (df11_mdis_donation18)  - 기부
+# df23 (df23_Law) - 법안 통과여부
+# df5 (df05_titanic)                     
+# df7 (df07_caffe)                       
+# df8 (df08_industry17)                  
+# df9 (df09_travel22)                   
+
+df<-BasicData
+
+# 화면의 데이터 출력을 늘리는 명령문
 options(max.print = 999)   # 충분히 큰 값으로 설정
 print(df)
 
+# 또는... 
+print(df, max=999)
+
 # 화면 내용의 저장 ...
 sink('결과저장.txt')
-# ... 저장하고 싶은 명령문 ...
+# ... 화면 스크롤 ...
 sink()
 
 )---"),
@@ -43,32 +73,31 @@ sink()
   page("변수값 종류 확인: unique()",
 r"---(unique()는 변수에 들어 있는 서로 다른 값을 한 번씩만 보여줍니다.
 코딩 오류나 미싱데이터(NA)가 있는지 확인할 때 유용합니다.)---",
-r"---(library(aj412s2)
+r"---(library(aj412s)
 df<-BasicData
 unique(df$conv)
-# conv의 변수값: 3 NA  2  1  4  5)---"),
 
-  page("화면 출력 갯수 확대",
-r"---(자료가 많으면 R은 일부만 출력하고 나머지를 생략합니다.
-print()의 max 값을 크게 지정하면 더 많은 자료를 화면에 출력할 수 있습니다.)---",
-r"---(print(df, max=99999))---"),
+)---"),
 
   page("벡터 만들기",
 r"---(벡터는 같은 속성의 값을 한 줄로 묶은 R의 기본 자료형입니다.
 c()는 값을 결합하고, rep()는 반복하며, seq()는 일정한 간격의 수열을 만듭니다.
 x4[x4>3]처럼 대괄호에 조건을 넣으면 조건에 맞는 값만 골라냅니다.)---",
-r"---(x1<-c(1:10, 14, 21:24)
-x2<-rep(8, 5)
-x3<-rep(1:3, 2)
+r"---(x1 <- c(1:10, 14, 21:24)
+x2 <- rep(8, 5)
+x3 <- rep(1:3, 2)
 
-x4<-seq(1, 10, 0.5)
-x4[x4>3])---"),
+mydata <- seq(1, 10, 0.5)
+mydata[ mydata > 3 ])---"),
 
   page("Sequence data 만들기",
 r"---(seq(시작값, 끝값, 간격)으로 수열을 만듭니다.
 자료수가 n개가 되게 하려면 간격을 (끝값-시작값)/(n-1)로 지정합니다.)---",
 r"---(# 처음 숫자는 100, 마지막 숫자는 200, 총 자료수는 20개인 자료
-seq(100, 200, (200-100)/(20-1)))---"),
+my_seq_data <- seq(100, 200, (200-100)/(20-1))
+length(my_seq_data)
+
+)---"),
 
   page("Repeat data 만들기",
 r"---(rep(벡터, 횟수)는 벡터 전체를 지정한 횟수만큼 반복합니다.)---",
@@ -85,14 +114,44 @@ df <- data.frame(
   conv  = sample(1:5, size = 5, replace = TRUE)
   ))---"),
 
+  page("for 문: R vs Python",
+r"---(for 문은 지정한 범위만큼 명령을 반복합니다.
+R의 1:10은 10을 포함하지만, Python의 range(1, 11)은 11을 포함하지 않습니다.
+Python은 중괄호 대신 들여쓰기로 반복 구간을 구분합니다.)---",
+r"---(# R 명령문
+
+j<-0
+for(i in 1:10) { 
+  j <- i + j
+  j <- round((j*10 + rnorm(1)*0), 0)
+  cat('  - 홀짝게임 숫자: ', j, '\n') 
+
+  if (j %% 2 == 0) {
+     print("짝수")
+       } else {
+    print("홀수")
+       }
+}
+
+# Python 명령문
+# for i in range(1, 11):
+#     print(i, 'hellow', 'world', '\n'))---"),
+
   page("csv 파일을 data.frame으로 로딩",
 r"---(csv 파일을 읽으면 data.frame이 됩니다.
 기본 함수 read.csv() 또는 opencsv()를 사용합니다.
 skip에는 파일 앞부분에서 건너뛸 줄 수를 지정합니다.)---",
 r"---(df<-read.csv('파일명.csv') # 또는
 
-library(aj412s2)
-df<-opencsv(파일명.csv, header=T, skip=number of skipped lines))---"),
+library(aj412s)
+df<-opencsv(파일명.csv, header=T, skip=number of skipped lines)
+
+# 또는...
+# df<-files22()
+
+df<-data.frame(df) # 데이터 조작 오류 방지를 위해 ...
+
+)---"),
 
   page("xlsx/xls 파일을 data.frame으로 로딩",
 r"---(엑셀 파일은 readxl 패키지의 read_excel() 또는 openxlsx()로 읽습니다.
@@ -101,14 +160,26 @@ r"---(library(readxl)
 df <- read_excel('파일명.xlsx', skip=number of skipped lines,
       col_names = header, sheet=sheet number)
 
-library(aj412s2)
-df <- openxlsx(파일명.xlsx, header=T, skip=number, sheet=sheet number))---"),
+library(aj412s)
+df <- openxlsx(파일명.xlsx, header=T, skip=number, sheet=sheet number)
+
+# 또는...
+# df<-files22()
+
+df<-data.frame(df) # 데이터 조작 오류 방지를 위해 ...
+
+)---"),
 
   page("Matrix 만들기",
 r"---(matrix는 같은 속성의 값을 행과 열로 배열한 자료입니다.
 byrow=T이면 값을 행 방향으로 채웁니다. x[행, 열]로 원소를 선택합니다.)---",
 r"---(x<-matrix(1:9, nrow=3, byrow=T)
-x[1,3])---"),
+x
+x[1,3]
+
+Mpower(x, 1)
+Mpower(x, 3)
+)---"),
 
   page("List 만들기",
 r"---(list는 벡터, data.frame 등 서로 다른 형태의 자료를 하나로 묶습니다.
@@ -118,19 +189,35 @@ df<-data.frame(
    id=c(1,2,3,4),
    gender=c('1','1','2','2'),
    income=c(2000, 2300, 4500, 4000)  )
+
 datalist<-list(x, df)
+
 datalist[[1]]
+
 datalist[[2]]$income)---"),
 
   page("Data솎아내기/변수에 설명(label) 추가",
-r"---(Hmisc 패키지의 label()로 변수에 설명을 붙일 수 있습니다.
+r"---(행열에서 필요없는 행과 열을 삭제
+Hmisc 패키지의 label()로 변수에 설명을 붙일 수 있습니다.
 df[행조건, 열번호] 형식으로 원하는 행과 열만 골라냅니다.
 열번호 앞의 마이너스(-)는 해당 변수를 삭제한다는 뜻입니다.)---",
-r"---(library(aj412s2)
+r"---(library(aj412s)
 library(dplyr)
 
-df2<-df[ ,-c(1,3)]  # 첫 번째, 세 번째 변수를 삭제
-또는, delcol22(df, 변수명1, 변수명3)
+# row(행)의 삭제
+df2<-df[ -c(1,3),  ]  # 첫 번째, 세 번째 열을 삭제
+df2<-df[ -c(1:5),  ]  # 첫 번째~다섯 번째 열을 삭제
+
+# 또는... 
+df2<-delrow22(df, c(1,3))
+df2<-delrow22(df, c(1:5))
+
+# column(열)의 삭제
+df2<-df[ , -c(1,3) ]  # 첫 번째, 세 번째 변수를 삭제
+df2<-df[ , -c(1:5) ]  # 첫 번째~다섯 번째 행을 삭제
+
+# 또는... delcol22를 사용하면 삭제할 변수명을 적는다
+df2<-delcol22(df, 변수명1, 변수명2, 변수명3 ...)
 
 df2<-df[df$gender=='남', ]
 또는, df2 <- df %>% filter(gender!='남')
@@ -152,17 +239,49 @@ rowSums/rowMeans는 행별, colSums/colMeans는 열별 합계와 평균입니다
 r"---(table(df$gender, df$day)
 barplot(table(df$gender, df$day), beside=T, horiz=F, ylab='빈도수')
 
-rowSums(df[,c(4:5)])
-rowMeans(df[,c(4:5)])
-colSums(df[,c(4:5)])
-colMeans(df[,c(4:5)]))---"),
+tmp<-table(df$gender, df$day)
+mktable(tmp)  # 테이블을 엑셀로 저장
+
+# 가로방향으로 비율 계산
+prop.table(tmp, margin=2)
+
+# 가로방향으로 비율 계산
+round(prop.table(tmp, margin=2), digit=2) 
+
+# rowSums/colSums 예제 데이터
+df<-matrix(1:9, 3)
+df<-data.frame(df)
+
+rowSums( df[ ,c(1:3) ])
+rowMeans(df[ ,c(1:3) ])
+colSums( df[ ,c(1:3) ])
+colMeans(df[ ,c(1:3) ]) )---"),
 
   page("ggplot2 산포도와 추세선",
 r"---(ggplot()에 데이터와 x, y축 변수를 지정하고 + 기호로 그래프 요소를 더합니다.
 geom_point()는 점을, geom_smooth()는 추세선을 그립니다.
 method는 lm(직선) 또는 'loess'(곡선)를 지정합니다.
 mytheme는 미리 만들어 둔 사용자 theme입니다.)---",
-r"---(library(ggplot2); library(aj412s2)
+r"---(library(ggplot2); library(aj412s)
+
+mytheme<-theme(
+  plot.background = element_rect(fill = 'white', color = 'white', linewidth = 1), # 전체 플롯배경: '#843E3D1C'
+  panel.background = element_rect(fill = 'white', color = 'gray'), # 그래프 영역 배경 색
+  panel.grid.major = element_line(color = '#0300031C', linewidth = 0.5), # 주요 그리드 선
+  panel.grid.minor = element_line(color = 'gray', linewidth = 0.25, linetype = 'dashed'), # 보조 그리드 선
+  panel.grid = element_line(color = 'gray', linewidth = 0.5), # 전체 그리드 선 색과 두께
+  axis.title.x = element_text(size = 20, color = 'black', hjust=0.5), # X축 제목 스타일
+  axis.title.y = element_text(size = 20, color = 'black', hjust=0.5), # Y축 제목 스타일
+  axis.text.x = element_text(size = 13, color = 'black', hjust=0.5), # X축 눈금 스타일
+  axis.text.y = element_text(size = 13, color = 'black', hjust=0.5), # Y축 눈금 스타일
+  plot.title = element_text(size = 20, color = 'black', hjust = 0, vjust = 2, face = 'bold'), # Title 조정
+  plot.margin = margin(t = 40, r = 40, b = 40, l = 40), # 플롯 여백
+  legend.text = element_text(size = 10),
+  legend.title = element_text(size = 10),
+  legend.position = 'right'  ## legend.position = 'none' OR 'bottom'
+)
+
+
 df<-icecream
 p <- ggplot(df, aes(온도, 판매량) ) +
      geom_point(color='purple', size=4, alpha=0.7) +
@@ -177,13 +296,15 @@ r"---(# 방법1: 변수 하나
 sum(is.na(df$age))
 
 # 방법2: 데이터셋 전체
+# desc33은 전체 변수를 모두 numeric으로 변경해서 기술통계를 구함
+# desc33결과 중 NAs는 변수별 미싱데이터 갯수를 리포팅함
 library(aj412s)
-na_col(df))---"),
+desc33(df))---"),
 
   page("변수의 속성 확인",
 r"---(class_col()은 데이터셋의 모든 변수가 numeric, character, factor 중
 어떤 속성인지 한꺼번에 보여줍니다.)---",
-r"---(library(aj412s2)
+r"---(library(aj412s)
 class_col(df))---"),
 
   page("변수명 변경: colnames()",
@@ -201,12 +322,18 @@ colnames(df)[3]<-c('성별')                  # 세 번째 변수만 변경
 
 # 변수가 6개인 데이터셋의 경우
 colnames(df)<-c('id','brand','conv','satprice','age','gender')
-colnames(df)[6]<-c('성별'))---"),
+colnames(df)[6]<-c('성별')
+
+# 또는 renaming - 변경할 변수명 입력; 변경 없으면 엔터 입력
+library(aj412s)
+df2<-renaming(df)
+
+)---"),
 
   page("index 변수 만들기",
 r"---(mkindex()는 데이터셋에 일련번호(index) 변수를 만들어 줍니다.
 자료를 정렬하거나 병합할 때 관측치를 구분하는 데 사용합니다.)---",
-r"---(library(aj412s2)
+r"---(library(aj412s)
 df <- mkindex(df))---"),
 
   page("NA 미싱데이터 삭제: complete.cases()",
@@ -225,6 +352,8 @@ r"---(필요한 변수만 골라 새 데이터셋을 만듭니다. 지정한 순
 열번호, dplyr의 select(), sel22() 중 편한 방법을 사용합니다.)---",
 r"---(df2 <- df[ , c(2, 3, 4:6)]                    # 변수 순서를 지정해 선택
 df2 <- df %>% select(brand, year, month:age)  # 변수 순서를 지정해 선택
+
+# 또는...
 df2 <- sel22(df, id, dept, brand, age )
 
 # 또는...
@@ -244,37 +373,10 @@ g_변수명(여기서는 g_expend) 변수가 생성됩니다.)---",
 r"---(cn<-quantile(df$expend, c(.25, .5, .75) , na.rm=T)
 df<-mkgroup(df, expend, cn))---"),
 
-  page("조건에 맞는 자료 솎아내기",
-r"---(dplyr의 filter() 대신 대괄호의 행 위치에 조건을 넣어 새 데이터셋을 만듭니다.
-!= 는 '같지 않다', !is.na()는 'NA가 아니다'라는 조건입니다.)---",
-r"---(df2 <- df[ df$debtratio !=Inf ,  ]
-df2 <- df[ !is.na(df$debtratio) ,  ]
-df2 <- df[ df$debtratio <= 124 ,  ]
-df2 <- df[ complete.cases(df) ,  ]
-df2 <- df[ complete.cases(df$편의성, df$가격만족, df$연령대) ,  ])---"),
-
-  page("subset()으로 자료 솎아내기",
-r"---(subset(데이터셋, 조건, select=변수)은 조건에 맞는 행과 지정한 변수만 솎아냅니다.
- |  는 '또는', & 는 '그리고'입니다.
-grepl('K', brand)는 brand의 값에 K가 포함된 레코드를 찾습니다.)---",
-r"---(library(aj412s2)
-
-# debt 변수값이 29 이상인 것만
-subset( BasicData, debt>=29 )
-
-# brand의 값이 KIA 또는 GM인 데이터만
-subset( BasicData, (brand=='KIA' | brand=='GM') )
-
-# 1번 변수부터 4번 변수만
-subset( BasicData, select=c(1,2,3,4) )
-
-# brand에 K가 포함된 모든 레코드의 1~4번 변수
-subset( BasicData, grepl('K', brand), select=c(1,2,3,4) ))---"),
-
   page("subset 옵션을 사용한 회귀분석",
 r"---(lm()의 subset 옵션에 조건을 지정하면 해당하는 레코드만 사용해 회귀분석합니다.
 데이터셋을 따로 만들지 않아도 됩니다.)---",
-r"---(library(aj412s2)
+r"---(library(aj412s)
 df<-BasicData
 
 # 연도가 2021이고 dept가 1 또는 2인 레코드
@@ -284,31 +386,22 @@ df<-BasicData
 결과 <- lm(expend ~ inc + debt, data=df, subset=(year==2020 | year==2021))
 summary(결과))---"),
 
-  page("코드값 재코딩",
-r"---(조건에 맞는 위치에 새 값을 넣어 코드값을 바꿉니다.
-빈 문자열('')은 NA로 바꾸어야 미싱데이터로 처리됩니다.)---",
-r"---(df$편의성2[df$conv==5] <- 4
-df$성별2[df$gender==2] <- 0
-df[df==''] <- NA)---"),
+  page("dplyr: recode()",
+r"---(recode()는 변수의 이전 값을 새 값으로 바꿉니다.
+recode()를 사용할 때에는 변수를 '%>%'로 연결하지 않고 df$변수명으로 지정합니다.)---",
+r"---(df$brand_se <- recode(df$brand, 'old값1' = 'new값1', 'old값2' = 'new값2')
 
-  page("for 문: R vs Python",
-r"---(for 문은 지정한 범위만큼 명령을 반복합니다.
-R의 1:10은 10을 포함하지만, Python의 range(1, 11)은 11을 포함하지 않습니다.
-Python은 중괄호 대신 들여쓰기로 반복 구간을 구분합니다.)---",
-r"---(# R 명령문
-for(i in 1:10) { cat(i,'th number is Right!', '\n') }
+# 숫자를 재코딩할 경우. recode_values는 dplyr버전이 1.2 이상에서만 탑재되어있음
+df$연령대 <- recode_values(df$연령대, 1~4, 2~3, 3~2, 4~1, 5~NA)
 
-# Python 명령문
-# for i in range(1, 11):
-#     print(i, 'hellow', 'world', '\n'))---"),
+# 또는,
+library(aj412s)
+df$연령대<-recoding(df, 연령대) # 입력값이 없으면 NA로, 새 값을 입력하면 새 값으로 변경
 
-  page("rowSums 및 rowMeans",
-r"---(여러 변수의 값을 행(관측치)별로 합하거나 평균해 새 변수를 만듭니다.
-na.rm=T는 NA를 제외하고 계산합니다.)---",
-r"---(library(aj412s2) ; library(dfclass)
-df<-df0
-df$check<-rowSums(df[, c(3:4)], na.rm=T)
-df$check<-rowMeans(df[, c(3:4)], na.rm=T))---"),
+# blank셀은 NA로 채워줌
+df[df==''] <- NA
+
+)---"),
 
   page("문자열: nchar(), substring()",
 r"---(문자열 처리를 연습할 data.frame을 만듭니다.
@@ -345,16 +438,11 @@ df)---"),
 r"---(mutate()는 기존 변수를 이용해 새 변수를 만듭니다.
 평균을 빼면 평균중심화(mean centering) 변수가 되고,
 paste()는 여러 변수의 값을 하나의 문자열로 결합합니다.
-BasicData는 aj412s2 패키지 내장 데이터입니다.)---",
-r"---(library(aj412s2); library(dplyr)
+BasicData는 aj412s 패키지 내장 데이터입니다.)---",
+r"---(library(aj412s); library(dplyr)
 df <- BasicData %>% mutate(gm.satprice = satprice-mean(satprice, na.rm=T),
                            새변수 = paste(brand, year, sep = '_' ),
                            gm.conv = conv-mean(conv, na.rm=T)))---"),
-
-  page("dplyr: recode()",
-r"---(recode()는 변수의 이전 값을 새 값으로 바꿉니다.
-recode()를 사용할 때에는 변수를 '%>%'로 연결하지 않고 df$변수명으로 지정합니다.)---",
-r"---(df$brand_se <- recode(df$brand, 'old값1' = 'new값1', 'old값2' = 'new값2'))---"),
 
   page("dplyr: group_by()와 summarize()",
 r"---(group_by()로 그룹을 지정하고 summarize()로 그룹별 통계량을 계산합니다.
@@ -371,6 +459,25 @@ r"---(df %>% select(브랜드, 편의성)
 df %>% filter(변수E==2015 & 변수M!=2015 | (변수F=='C' | 변수F=='G') )
 df %>% filter( grepl('상현동', 시군구) & grepl('상떼빌', 단지명)))---"),
 
+  page("subset()으로 자료 솎아내기",
+r"---(subset(데이터셋, 조건, select=변수)은 조건에 맞는 행과 지정한 변수만 솎아냅니다.
+ |  는 '또는', & 는 '그리고'입니다.
+grepl('K', brand)는 brand의 값에 K가 포함된 레코드를 찾습니다.)---",
+r"---(library(aj412s)
+
+# debt 변수값이 29 이상인 것만
+subset( BasicData, debt>=29 )
+
+# brand의 값이 KIA 또는 GM인 데이터만
+subset( BasicData, (brand=='KIA' | brand=='GM') )
+
+# 1번 변수부터 4번 변수만
+subset( BasicData, select=c(1,2,3,4) )
+
+# brand에 K가 포함된 모든 레코드의 1~4번 변수
+subset( BasicData, grepl('K', brand), select=c(1,2,3,4) ))---"),
+
+
   page("dplyr: arrange(), rename(), relocate()",
 r"---(arrange()는 자료를 정렬하며 desc()를 쓰면 내림차순이 됩니다.
 rename()은 '새이름=이전이름' 형식으로 변수명을 바꿉니다.
@@ -379,7 +486,7 @@ r"---(df %>% arrange(연령대, 성별)          # 오름차순
 df %>% arrange(desc(연령대), 성별)    # 연령대는 내림차순
 
 df <- rename(df, 새변수명1=old변수명1, 새변수명2=old변수명2)
-# 또는,
+# 또는...
 colnames(df)[1]<-c('새변수명')
 
 df <- df %>% relocate(자산, .before = 소득))---"),
@@ -398,7 +505,7 @@ df <- merge(data1, select(data2, -c(v3) ) , by='id') %>%
 r"---(더미변수는 범주에 해당하면 1, 아니면 0인 변수입니다.
 conv의 값 1~5마다 더미변수를 만들고, for 문과 if 문으로 값을 지정합니다.
 NA는 next로 건너뜁니다.)---",
-r"---(library(aj412s2)
+r"---(library(aj412s)
 df<-BasicData
 
 unique(df$conv)
@@ -419,7 +526,7 @@ for(i in 1:n) {
   page("더미변수 만들기: 방법2 (mkdum)",
 r"---(mkdum()을 사용하면 for 문 없이 한 줄로 더미변수를 만들 수 있습니다.
 먼저 comp22()로 NA가 있는 자료를 삭제합니다.)---",
-r"---(library(aj412s2)
+r"---(library(aj412s)
 df<-BasicData
 df<-comp22(df)
 df<-mkdum(df, conv))---"),
@@ -456,7 +563,7 @@ df$debt3 <- relevel(df$debt3, ref = 'collateral'))---"),
   page("csv 파일 로딩",
 r"---(csv 파일을 읽습니다. 한글 변수명이 있어 글자가 깨지면
 fileEncoding과 encoding을 지정합니다.)---",
-r"---(library(aj412s2)
+r"---(library(aj412s)
 df<-opencsv(df55.csv)
 df<-read.csv('df55.csv')
 
@@ -555,7 +662,7 @@ data2 <- data1 %>% select(새변수, V1, V2, V3, V4))---"),
 r"---(지역(id)별 용도지역(type)의 면적(area) 데이터를 만듭니다.
 cbind()로 묶으면 모든 값이 문자가 되므로 area는 as.numeric()으로 숫자로 바꿉니다.
 sel22()로 필요한 변수만 솎아냅니다.)---",
-r"---(library(aj412s2); library(dplyr); library(tidyr)
+r"---(library(aj412s); library(dplyr); library(tidyr)
 
 id<-c('수원시', '수원시', '수원시', '수원시', '용인시', '용인시', '성남시', '성남시', '성남시')
 useless<-c(11, 22, 33, 44, 55, 66, 77, 88, 99)
@@ -681,176 +788,182 @@ r"---(# 터미널에서 실행
 # git push origin main      # 또는 master
 
 # R 콘솔에서 실행
-remotes::install_github('ssbaj/aj412s2')
+remotes::install_github('ssbaj/aj412s')
 usethis::use_data(데이터셋))---")
   )
 
   # ---- 팝업창 ---------------------------------------------------------------
   if (!requireNamespace("tcltk", quietly = TRUE)) stop("tcltk 패키지를 사용할 수 없습니다.")
+  library(tcltk)
 
   n <- length(pages)
   titles <- paste0(seq_len(n), ". ", vapply(pages, function(p) p$title, character(1)))
+  texts <- lapply(pages, function(p) trimws(p$code, "left"))   # 수정한 명령문 보관
   current <- 1L
 
-  win <- tcltk::tktoplevel()
-  tcltk::tkwm.title(win, "e_datamining : 데이터마이닝 R 명령문 설명")
-
-  top <- tcltk::ttkframe(win, padding = 6)
-  bottom <- tcltk::ttkframe(win, padding = 6)
-  body <- tcltk::ttkframe(win, padding = 6)
-  tcltk::tkpack(top, side = "top", fill = "x")
-  tcltk::tkpack(bottom, side = "bottom", fill = "x")
-  tcltk::tkpack(body, side = "top", fill = "both", expand = TRUE)
-
-  choice <- tcltk::tclVar(titles[1])
-  combo <- tcltk::ttkcombobox(top, textvariable = choice, state = "readonly", width = 50,
-                              height = 25, values = tcltk::as.tclObj(titles))
-  counter <- tcltk::ttklabel(top, text = "")
-  tcltk::tkpack(tcltk::ttklabel(top, text = "목록"), side = "left", padx = 3)
-  tcltk::tkpack(combo, side = "left", padx = 3)
-  tcltk::tkpack(counter, side = "right", padx = 6)
-
-  view <- tcltk::tktext(body, width = 90, height = 30, wrap = "none",
-                        font = "Consolas 11", padx = 10, pady = 8)
-  ys <- tcltk::ttkscrollbar(body, orient = "vertical",
-                            command = function(...) tcltk::tkyview(view, ...))
-  xs <- tcltk::ttkscrollbar(body, orient = "horizontal",
-                            command = function(...) tcltk::tkxview(view, ...))
-  tcltk::tkconfigure(view, yscrollcommand = function(...) tcltk::tkset(ys, ...),
-                     xscrollcommand = function(...) tcltk::tkset(xs, ...))
-  tcltk::tkgrid(view, ys, sticky = "nsew")
-  tcltk::tkgrid(xs, sticky = "ew")
-  tcltk::tkgrid.rowconfigure(body, 0, weight = 1)
-  tcltk::tkgrid.columnconfigure(body, 0, weight = 1)
-
-  tcltk::tktag.configure(view, "title", font = "Arial 15 bold", foreground = "#0D47A1",
-                         spacing3 = 10)
-  tcltk::tktag.configure(view, "head", font = "Arial 11 bold", foreground = "#E65100",
-                         spacing1 = 8, spacing3 = 4)
-  tcltk::tktag.configure(view, "head_explain", underline = TRUE)   # 클릭하면 해당 블록 선택
-  tcltk::tktag.configure(view, "head_code", underline = TRUE)
-  tcltk::tktag.configure(view, "explain", font = "Arial 11", spacing3 = 3)
-  tcltk::tktag.configure(view, "code", background = "#F1F3F4", foreground = "#1B5E20",
-                         lmargin1 = 12, lmargin2 = 12)
-  # 명령문(code) 태그의 배경/글자색이 선택 표시를 가리지 않도록 sel 태그를 맨 위로 올림
-  tcltk::tkconfigure(view, selectbackground = "#1976D2", selectforeground = "white",
-                     inactiveselectbackground = "#1976D2")
-  tcltk::tcl(view, "tag", "raise", "sel")
-
-  show <- function(i) {
-    i <- min(n, max(1L, as.integer(i)))
-    current <<- i
-    p <- pages[[i]]
-    tcltk::tclvalue(choice) <- titles[i]
-    # 위젯은 항상 normal 상태로 두어 마우스 선택/Ctrl+C 복사가 가능하게 함
-    # (수정 방지는 아래 <Key> 바인딩에서 처리)
-    tcltk::tkdelete(view, "1.0", "end")
-    tcltk::tkinsert(view, "end", paste0(titles[i], "\n"), "title")
-    tcltk::tkinsert(view, "end", "■ 설명\n", "head head_explain")
-    tcltk::tkinsert(view, "end", paste0(p$explain, "\n"), "explain")
-    tcltk::tkinsert(view, "end", "■ 명령문\n", "head head_code")
-    tcltk::tkinsert(view, "end", paste0(p$code, "\n"), "code")
-    tcltk::tkmark.set(view, "insert", "1.0")
-    tcltk::tkyview(view, "moveto", 0)
-    tcltk::tkconfigure(counter, text = paste(i, "/", n))
-    tcltk::tkconfigure(prev_button, state = if (i == 1L) "disabled" else "normal")
-    tcltk::tkconfigure(next_button, state = if (i == n) "disabled" else "normal")
-    invisible(i)
+  # 실행 환경: 창을 닫을 때까지 유지 (앞 페이지에서 만든 변수를 다음 페이지에서 사용)
+  env <- new.env(parent = globalenv())
+  if (requireNamespace("aj412s", quietly = TRUE)) {
+    in_pkg <- utils::data(package = "aj412s")$results[, "Item"]
+    for (nm in intersect("BasicData", in_pkg))
+      utils::data(list = nm, package = "aj412s", envir = env)
   }
 
-  next_page <- function() show(current + 1L)
-  prev_page <- function() show(current - 1L)
-  to_clipboard <- function(text) {
-    tcltk::tkclipboard.clear()
-    tcltk::tkclipboard.append(text)
+  win <- tktoplevel()
+  tkwm.title(win, "e_datamining : 데이터마이닝 R 명령문 (Ctrl+Enter 실행)")
+  sw <- as.integer(tclvalue(tkwinfo("screenwidth", ".")))
+  sh <- as.integer(tclvalue(tkwinfo("screenheight", ".")))
+  tkwm.geometry(win, paste0(min(sw - 60L, 1400L), "x", min(sh - 100L, 750L)))
+
+  top <- ttkframe(win, padding = 6)
+  body <- ttkframe(win, padding = 6)
+  tkpack(top, side = "top", fill = "x")
+  tkpack(body, side = "top", fill = "both", expand = TRUE)
+
+  choice <- tclVar(titles[1])
+  combo <- ttkcombobox(top, textvariable = choice, state = "readonly", width = 45,
+                       height = 25, values = as.tclObj(titles))
+
+  # 왼쪽: 설명(읽기 전용) + 명령문(수정 가능)
+  pw <- ttkpanedwindow(body, orient = "horizontal")   # 가운데 선을 끌어 좌/우 폭 조절
+  tkpack(pw, fill = "both", expand = TRUE)
+  left <- ttkframe(pw)
+  explain <- tktext(left, width = 1, height = 7, wrap = "word", font = "Arial 14",
+                    padx = 8, pady = 4, background = "#FFF8E1")
+  code <- tktext(left, width = 1, height = 1, wrap = "none", font = "Consolas 15",
+                 undo = TRUE, autoseparators = TRUE, maxundo = -1)
+  ys <- ttkscrollbar(left, orient = "vertical", command = function(...) tkyview(code, ...))
+  xs <- ttkscrollbar(left, orient = "horizontal", command = function(...) tkxview(code, ...))
+  tkconfigure(code, yscrollcommand = function(...) tkset(ys, ...),
+              xscrollcommand = function(...) tkset(xs, ...))
+  tkgrid(explain, columnspan = 2, sticky = "ew", pady = c(0, 4))
+  tkgrid(code, ys, sticky = "nsew")
+  tkgrid(xs, sticky = "ew")
+  tkgrid.rowconfigure(left, 1, weight = 1)
+  tkgrid.columnconfigure(left, 0, weight = 1)
+
+  # 오른쪽: 실행 결과
+  right <- ttkframe(pw)
+  out <- tktext(right, width = 1, height = 1, wrap = "none", font = "Consolas 14",
+                background = "#FAFAFA", padx = 6)
+  oy <- ttkscrollbar(right, orient = "vertical", command = function(...) tkyview(out, ...))
+  ox <- ttkscrollbar(right, orient = "horizontal", command = function(...) tkxview(out, ...))
+  tkconfigure(out, yscrollcommand = function(...) tkset(oy, ...),
+              xscrollcommand = function(...) tkset(ox, ...))
+  tkgrid(out, oy, sticky = "nsew")
+  tkgrid(ox, sticky = "ew")
+  tkgrid.rowconfigure(right, 0, weight = 1)
+  tkgrid.columnconfigure(right, 0, weight = 1)
+  tktag.configure(out, "cmd", foreground = "#0D47A1")
+  tktag.configure(out, "err", foreground = "#C62828")
+
+  tkadd(pw, left, weight = 1)
+  tkadd(pw, right, weight = 1)
+
+  editor_text <- function() tclvalue(tkget(code, "1.0", "end-1c"))
+  set_editor <- function(text) {
+    tkdelete(code, "1.0", "end")
+    tkinsert(code, "end", text)
+    tcl(code, "edit", "reset")
   }
-  copy_explain <- function() to_clipboard(pages[[current]]$explain)    # 설명문 블록
-  copy_code <- function() to_clipboard(pages[[current]]$code)          # 명령문 블록
-  copy_all  <- function() to_clipboard(                                # 본문 전체
-    tcltk::tclvalue(tcltk::tkget(view, "1.0", "end-1c")))
-  copy_selection <- function() {                                       # 선택한 부분
-    tcltk::tkfocus(view)
-    tcltk::tcl("event", "generate", view, "<<Copy>>")
+  set_explain <- function(text) {
+    tkconfigure(explain, state = "normal")
+    tkdelete(explain, "1.0", "end")
+    tkinsert(explain, "end", text)
+    tkconfigure(explain, state = "disabled")
   }
-  # 설명문/명령문 블록 전체를 선택(하이라이트) -> Ctrl+C 로 복사
-  select_block <- function(tag) {
-    r <- as.character(tcltk::tcl(view, "tag", "ranges", tag))
-    if (length(r) < 2) return(invisible(NULL))
-    tcltk::tkfocus(view)
-    tcltk::tktag.remove(view, "sel", "1.0", "end")
-    tcltk::tktag.add(view, "sel", r[1], r[2])
-    tcltk::tcl(view, "tag", "raise", "sel")
-    tcltk::tksee(view, r[1])
+  out_add <- function(text, tag = NULL) {
+    tkinsert(out, "end", text, tag)
+    tksee(out, "end")
+  }
+  out_clear <- function() tkdelete(out, "1.0", "end")
+
+  # 명령문을 한 식씩 실행해 화면에 출력 (오류가 나도 다음 식을 계속 실행)
+  run_text <- function(text) {
+    if (!requireNamespace("aj412s", quietly = TRUE))
+      text <- gsub("library\\(aj412s\\)(; )?", "", text)
+    exprs <- tryCatch(parse(text = text, keep.source = TRUE, encoding = "UTF-8"),
+                      error = function(e) { out_add(paste0(conditionMessage(e), "\n"), "err"); NULL })
+    if (is.null(exprs)) return(invisible(NULL))
+    refs <- attr(exprs, "srcref")
+    for (k in seq_along(exprs)) {
+      src <- paste(as.character(refs[[k]]), collapse = "\n")
+      out_add(paste0("> ", gsub("\n", "\n+ ", src), "\n"), "cmd")
+      failed <- FALSE
+      res <- utils::capture.output(tryCatch(
+        withCallingHandlers({
+          v <- withVisible(eval(exprs[[k]], env))
+          if (v$visible) print(v$value)
+        },
+        warning = function(w) { cat("경고:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") },
+        message = function(m) { cat(conditionMessage(m)); invokeRestart("muffleMessage") }),
+        error = function(e) { failed <<- TRUE; cat("오류:", conditionMessage(e), "\n") }))
+      if (length(res)) out_add(paste0(paste(res, collapse = "\n"), "\n"), if (failed) "err")
+    }
     invisible(NULL)
   }
-  # 클릭 처리가 끝난 뒤(기본 클릭 동작이 선택을 지우므로) 블록을 선택
-  select_block_later <- function(tag) tcltk::tcl("after", 10, function() select_block(tag))
-  tcltk::tktag.bind(view, "head_explain", "<Button-1>", function() select_block_later("explain"))
-  tcltk::tktag.bind(view, "head_code", "<Button-1>", function() select_block_later("code"))
-  for (tg in c("head_explain", "head_code")) {
-    tcltk::tktag.bind(view, tg, "<Enter>", function() tcltk::tkconfigure(view, cursor = "hand2"))
-    tcltk::tktag.bind(view, tg, "<Leave>", function() tcltk::tkconfigure(view, cursor = "xterm"))
+
+  # Ctrl+Enter: 블럭 지정이 있으면 그 부분만, 없으면 커서가 있는 줄의 명령문만 실행
+  run <- function() {
+    texts[[current]] <<- editor_text()
+    r <- as.character(tcl(code, "tag", "ranges", "sel"))
+    if (length(r) >= 2) {
+      text <- tclvalue(tkget(code, r[1], r[2]))          # 블럭 지정: 그 부분만
+    } else {                                              # 지정 없음: 커서가 있는 줄의 명령문만
+      ln <- as.integer(strsplit(tclvalue(tkindex(code, "insert")), ".", fixed = TRUE)[[1]][1])
+      text <- tclvalue(tkget(code, paste0(ln, ".0"), paste0(ln, ".end")))
+      ex <- tryCatch(parse(text = texts[[current]], keep.source = TRUE, encoding = "UTF-8"),
+                     error = function(e) NULL)
+      for (rf in attr(ex, "srcref"))   # 여러 줄에 걸친 명령문이면 그 명령문 전체
+        if (rf[1] <= ln && ln <= rf[3]) { text <- paste(as.character(rf), collapse = "\n"); break }
+    }
+    tkconfigure(win, cursor = "watch")
+    tcl("update", "idletasks")
+    on.exit(tkconfigure(win, cursor = ""))
+    run_text(text)
+    out_add("\n")
   }
 
-  select_all <- function() {
-    tcltk::tkfocus(view)
-    tcltk::tktag.add(view, "sel", "1.0", "end")
+  started <- FALSE
+  show <- function(i) {
+    i <- min(n, max(1L, as.integer(i)))
+    if (started) texts[[current]] <<- editor_text()   # 첫 호출 땐 편집창이 비어 있어 저장하면 1번 명령문이 지워짐
+    started <<- TRUE
+    current <<- i
+    tclvalue(choice) <- titles[i]
+    set_explain(pages[[i]]$explain)
+    set_editor(texts[[i]])
+    out_clear()
+    tkconfigure(counter, text = paste(i, "/", n))
+    tkfocus(code)
   }
+  step <- function(by) show(current + by)
+  restore <- function() { set_editor(trimws(pages[[current]]$code, "left")) }
+  copy <- function() { tkclipboard.clear(); tkclipboard.append(editor_text()) }
 
-  # 본문은 선택/복사만 가능하고, 내용 수정은 막음
-  #  - 이동키, Ctrl(Cmd)+A/C 는 허용, 그 외 키 입력은 차단
-  tcltk::tkbind(view, "<Key>", paste0(
-    "if {[lsearch {Left Right Up Down Home End Prior Next Shift_L Shift_R ",
-    "Control_L Control_R Alt_L Alt_R Meta_L Meta_R Command} %K] < 0 && ",
-    "!(((%s & 12) != 0) && [lsearch {a c A C} %K] >= 0)} {break}"))
-  for (ev in c("<<Paste>>", "<<Cut>>", "<<PasteSelection>>", "<<Clear>>",
-               "<<Undo>>", "<<Redo>>"))
-    tcltk::tkbind(view, ev, "break")
+  counter <- ttklabel(top, text = "")
+  tkpack(ttkbutton(top, text = "◀ 이전", command = function() step(-1L)), side = "left", padx = 3)
+  tkpack(combo, side = "left", padx = 3)
+  tkpack(ttkbutton(top, text = "다음 ▶", command = function() step(1L)), side = "left", padx = 3)
+  tkpack(ttkbutton(top, text = "원래대로", command = restore), side = "left", padx = 3)
+  tkpack(ttkbutton(top, text = "명령문 복사", command = copy), side = "left", padx = 3)
+  tkpack(tkbutton(top, text = "▶ RUN (Ctrl+Enter)", command = function() run(), bg = "#2E7D32",
+                  fg = "white", activebackground = "#43A047", activeforeground = "white",
+                  font = "Arial 13 bold", padx = 12), side = "left", padx = 12)
+  tkpack(ttkbutton(top, text = "결과 지우기", command = out_clear), side = "left", padx = 3)
+  tkpack(ttkbutton(top, text = "닫기", command = function() tkdestroy(win)), side = "right", padx = 3)
+  tkpack(counter, side = "right", padx = 6)
 
-  # 마우스 오른쪽 버튼 메뉴
-  ctx_menu <- tcltk::tkmenu(view, tearoff = FALSE)
-  tcltk::tkadd(ctx_menu, "command", label = "선택한 부분 복사 (Ctrl+C)", command = copy_selection)
-  tcltk::tkadd(ctx_menu, "command", label = "전체 선택 (Ctrl+A)", command = select_all)
-  tcltk::tkadd(ctx_menu, "separator")
-  tcltk::tkadd(ctx_menu, "command", label = "설명문 블록 선택", command = function() select_block("explain"))
-  tcltk::tkadd(ctx_menu, "command", label = "명령문 블록 선택", command = function() select_block("code"))
-  tcltk::tkadd(ctx_menu, "separator")
-  tcltk::tkadd(ctx_menu, "command", label = "설명문 복사", command = copy_explain)
-  tcltk::tkadd(ctx_menu, "command", label = "명령문 복사", command = copy_code)
-  tcltk::tkadd(ctx_menu, "command", label = "본문 전체 복사", command = copy_all)
-  popup_menu <- function(X, Y) tcltk::tcl("tk_popup", ctx_menu, as.integer(X), as.integer(Y))
-  tcltk::tkbind(view, "<Button-3>", popup_menu)
-  tcltk::tkbind(view, "<Button-2>", popup_menu)          # macOS
-  tcltk::tkbind(view, "<Control-Button-1>", popup_menu)  # macOS
-
-  prev_button <- tcltk::ttkbutton(bottom, text = "◀ Prev", command = prev_page)
-  next_button <- tcltk::ttkbutton(bottom, text = "Next ▶", command = next_page)
-  tcltk::tkpack(next_button, side = "right", padx = 3)
-  tcltk::tkpack(prev_button, side = "right", padx = 3)
-  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "설명 복사", command = copy_explain),
-                side = "left", padx = 3)
-  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "명령문 복사", command = copy_code),
-                side = "left", padx = 3)
-  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "본문 전체 복사", command = copy_all),
-                side = "left", padx = 3)
-  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "닫기",
-                                 command = function() tcltk::tkdestroy(win)),
-                side = "left", padx = 3)
-
-  tcltk::tkbind(combo, "<<ComboboxSelected>>",
-                function() show(match(tcltk::tclvalue(choice), titles)))
-  # 본문(view)에 포커스가 있으면 방향키는 본문 안에서의 이동/선택에 사용
-  text_has_focus <- function() identical(tcltk::tclvalue(tcltk::tkfocus()), as.character(view$ID))
-  tcltk::tkbind(win, "<Right>", function() if (!text_has_focus()) next_page())
-  tcltk::tkbind(win, "<Left>", function() if (!text_has_focus()) prev_page())
-  tcltk::tkbind(win, "<Return>", function() if (!text_has_focus()) next_page())
-  tcltk::tkbind(win, "<Alt-Right>", next_page)   # 어디서든 다음/이전 설명
-  tcltk::tkbind(win, "<Alt-Left>", prev_page)
+  tkbind(combo, "<<ComboboxSelected>>", function() show(match(tclvalue(choice), titles)))
+  tkbind(win, "<Alt-Right>", function() step(1L))
+  tkbind(win, "<Alt-Left>", function() step(-1L))
+  tkbind(win, "<F5>", function() run())
+  # Ctrl+Enter: 실행 (break로 편집창에 줄바꿈이 들어가지 않게 함)
+  run_key <- function() run()
+  tcl("bind", code, "<Control-Return>", paste(.Tcl.callback(run_key), "; break"))
 
   show(1L)
-  tcltk::tkraise(win)
-  tcltk::tkfocus(next_button)
-
-  invisible(list(window = win, show = show, view = view, pages = titles,
-                 next_button = next_button, prev_button = prev_button))
+  tkraise(win)
+  tkfocus(code)
+  invisible(list(window = win, show = show, run = run, env = env, pages = titles))
 }

@@ -29,7 +29,7 @@ return( invisible(NULL) )  }
 
   idx <- if (length(rows) == 1) as.character(rows)
          else sprintf("c(%s)", paste(rows, collapse = ", "))
-  cat(sprintf("  new_df <- %s[-%s, , drop = FALSE]; rownames(new_df) <- NULL", dname, idx), "\n")
+  # cat(sprintf("  new_df <- %s[-%s, , drop = FALSE]; rownames(new_df) <- NULL", dname, idx), "\n")
 
   # 원본 df는 바꾸지 않고, 행을 삭제한 새 data.frame을 반환한다
   out <- df[-rows, , drop = FALSE]

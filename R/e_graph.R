@@ -43,6 +43,19 @@ mytheme<-theme(
 
   pages <- list(
 
+"mytheme와 mycols 색상표" = paste0(theme_eg, r"---(library(aj412s)
+par(mfrow=c(5,2), mar=c(1,1,2,1))
+mycols(.81, .63, .20); title('노랑색  mycols(.81, .63, .20)')
+mycols(.60, .16, .16); title('가넷색  mycols(.60, .16, .16)')
+mycols(.31, .65, .28); title('초록색 MiddleGreen  mycols(.31, .65, .28)')
+mycols(.98, .48, .31); title('Salmon  mycols(.98, .48, .31)')
+mycols(.3, .05, .6);   title('보라색  mycols(.3, .05, .6)')
+mycols(.20, .30, .80); title('파랑색  mycols(.20, .30, .80)')
+mycols(.25, .41, .88); title('RoyalBlue  mycols(.25, .41, .88)')
+mycols(0, 0, .55);     title('DarkBlue  mycols(0, 0, .55)')
+mycols(.39, .58, .93); title('CornflowerBlue  mycols(.39, .58, .93)')
+mycols(.275, .51, .706); title('SteelBlue  mycols(.275, .51, .706)'))---"),
+
   # ================ 1. 막대그래프 (기초 -> 응용) ================
 "Barplot: stack" = r"---(# Barplot Count : Stacking ------
 library(ggplot2); library(car)   # Salaries 데이터
@@ -387,12 +400,45 @@ ggplot(data=Salaries, aes(x=rank, y=salary, fill=sex)) +
   labs(title='Faculty Salary by Rank and Sex', x='', y=''))---",
 
   # ================ 6. 점 그래프 (dotchart) ================
-"Dot Chart 1: mtcars" = r"---(# Dot Chart 1 ------
-dotchart(mtcars$mpg,
-   labels=row.names(mtcars),
-   cex=.7,
-   main='Gas Mileage for Car Models',
-   xlab='Miles Per Gallon'))---",
+"Dot Chart 1: 그룹별 지출" = r"---(## Dot Chart 1  --------------------
+
+# group별로 평균 소득이 1단위 증가할 때 지출의 변화 추적
+
+# group	지출
+# A1	30
+# A1	32
+# A1	34
+# A2	35
+# A2	37
+# A2	39
+# A3	40
+# A3	42
+# A3	44
+
+group<-c('A1', 'A1', 'A1', 'A2', 'A2', 'A2', 'A3', 'A3', 'A3')
+지출<-c(30,32,34,35,37,39,40,42,44)
+
+df<-cbind(group, 지출)
+df<-data.frame(df)
+df$지출<-as.numeric(df$지출)
+
+x <- df[order(df$지출),]
+x$group  <- factor(x$group)
+x$color[x$group=='A1'] <- 'red'
+x$color[x$group=='A2'] <- 'blue'
+x$color[x$group=='A3'] <- 'darkgreen'
+dotchart(x$지출,
+    labels = row.names(x),
+    cex=.7,
+    groups = x$group,
+    gcolor = 'black',  # group color
+    color = x$color,
+    pch=19,
+    main = '그룹별 지출 변화의 추적',
+    xlab = '그룹')
+
+)---",
+
 
 "Dot Chart 2: cylinder별" = r"---(# Dot Chart 2 ------
 x <- mtcars[order(mtcars$mpg),]
@@ -410,40 +456,8 @@ dotchart(x$mpg,
     main = 'Gas Mileage for Car Models_grouped by cylinder',
     xlab = 'Miles Per Gallon'))---",
 
-"dotchart" = r"---(## dotchart 그리기  --------------------
-library(aj412s)
-Adata<-BasicData
-colnames(Adata)
-re<-lm(expend~inc+nfamily+gender, data=Adata)
 
-x<-c('소득', '가구원수', '성별')
-# ols_pred 또는, lm_pred로 구한 값
-y<-c(569, 463, 456)
-
-# 컬러를 구현하기 위한 독립변수와 대응되는 그룹명을 임의로 지정 -------
-group<-c('A1', 'A2', 'A3')
-dataset<-cbind(x, y, group)
-dataset<-as.data.frame(dataset)
-dataset$y<-as.numeric(dataset$y)
-dataset$group<-as.factor(dataset$group)
-
-dataset$color[dataset$group=='A1']<-'blue'
-dataset$color[dataset$group=='A2']<-'red'
-dataset$color[dataset$group=='A3']<-'steelblue'
-
-dotchart(dataset$y,
-         labels=dataset$x,
-         groups=dataset$group,
-         gcolor='black',
-         color=dataset$color,
-         pch=19,
-         cex=1.3,
-         cex.main=1.5,
-         main='독립변수 변화에 따른 소비지출 변화',
-         xlab='소비지출'
-))---",
-
-"dotchart + 기준선" = r"---(## dotchart 그리기  --------------------
+"Dotchart + 기준선" = r"---(## Dotchart 기준선  --------------------
 library(aj412s)
 Adata<-BasicData
 colnames(Adata)
@@ -631,18 +645,6 @@ ggplot(data=Salaries, aes(x=yrs.since.phd, y=salary, color=rank)) +
   scale_color_manual(values=c('orange', 'olivedrab', 'navy')) +
   geom_point(size=2))---",
 
-"mytheme와 mycols 색상표" = paste0(theme_eg, r"---(library(aj412s)
-par(mfrow=c(5,2), mar=c(1,1,2,1))
-mycols(.81, .63, .20); title('노랑색  mycols(.81, .63, .20)')
-mycols(.60, .16, .16); title('가넷색  mycols(.60, .16, .16)')
-mycols(.31, .65, .28); title('초록색 MiddleGreen  mycols(.31, .65, .28)')
-mycols(.98, .48, .31); title('Salmon  mycols(.98, .48, .31)')
-mycols(.3, .05, .6);   title('보라색  mycols(.3, .05, .6)')
-mycols(.20, .30, .80); title('파랑색  mycols(.20, .30, .80)')
-mycols(.25, .41, .88); title('RoyalBlue  mycols(.25, .41, .88)')
-mycols(0, 0, .55);     title('DarkBlue  mycols(0, 0, .55)')
-mycols(.39, .58, .93); title('CornflowerBlue  mycols(.39, .58, .93)')
-mycols(.275, .51, .706); title('SteelBlue  mycols(.275, .51, .706)'))---"),
 
   # ================ 10. 섬세한 그래프 (세부 꾸미기) ================
 "섬세한 막대그래프1: 연령과 소비지출" = r"---(## 섬세한 막대그래프 그리기1  --------------------------

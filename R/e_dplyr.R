@@ -1,8 +1,6 @@
 # e_dplyr() : dplyr 명령문을 팝업창에서 한 주제씩 설명
-#   Next ▶ : 다음 설명,  ◀ Prev : 이전 설명,  목록 : 원하는 주제로 이동
-#   복사: '■ 설명' / '■ 명령문' 제목을 클릭하면 그 블록 전체가 선택됨 -> Ctrl+C
-#         (드래그 선택, 우클릭 메뉴, '설명 복사'/'명령문 복사'/'본문 전체 복사' 버튼도 가능)
-#   Alt+←/→ : 이전/다음 설명 (본문을 클릭한 뒤에는 ←/→ 가 본문 안에서의 이동에 쓰임)
+#   왼쪽: 설명과 명령문(수정 가능), 오른쪽: 실행 결과.  Ctrl+Enter : 블럭 지정 부분 또는 커서가 있는 명령문 실행
+#   Alt+←/→ : 이전/다음 설명
 e_dplyr <- function(explaining = 0) {
 
   if (explaining != 0) return(invisible(NULL))
@@ -240,170 +238,176 @@ new_df2)---")
 
   # ---- 팝업창 ---------------------------------------------------------------
   if (!requireNamespace("tcltk", quietly = TRUE)) stop("tcltk 패키지를 사용할 수 없습니다.")
+  library(tcltk)
 
   n <- length(pages)
   titles <- paste0(seq_len(n), ". ", vapply(pages, function(p) p$title, character(1)))
+  texts <- lapply(pages, function(p) trimws(p$code, "left"))   # 수정한 명령문 보관
   current <- 1L
 
-  win <- tcltk::tktoplevel()
-  tcltk::tkwm.title(win, "e_dplyr : dplyr 명령문 설명")
-
-  top <- tcltk::ttkframe(win, padding = 6)
-  bottom <- tcltk::ttkframe(win, padding = 6)
-  body <- tcltk::ttkframe(win, padding = 6)
-  tcltk::tkpack(top, side = "top", fill = "x")
-  tcltk::tkpack(bottom, side = "bottom", fill = "x")
-  tcltk::tkpack(body, side = "top", fill = "both", expand = TRUE)
-
-  choice <- tcltk::tclVar(titles[1])
-  combo <- tcltk::ttkcombobox(top, textvariable = choice, state = "readonly", width = 50,
-                              height = 25, values = tcltk::as.tclObj(titles))
-  counter <- tcltk::ttklabel(top, text = "")
-  tcltk::tkpack(tcltk::ttklabel(top, text = "목록"), side = "left", padx = 3)
-  tcltk::tkpack(combo, side = "left", padx = 3)
-  tcltk::tkpack(counter, side = "right", padx = 6)
-
-  view <- tcltk::tktext(body, width = 90, height = 30, wrap = "none",
-                        font = "Consolas 11", padx = 10, pady = 8)
-  ys <- tcltk::ttkscrollbar(body, orient = "vertical",
-                            command = function(...) tcltk::tkyview(view, ...))
-  xs <- tcltk::ttkscrollbar(body, orient = "horizontal",
-                            command = function(...) tcltk::tkxview(view, ...))
-  tcltk::tkconfigure(view, yscrollcommand = function(...) tcltk::tkset(ys, ...),
-                     xscrollcommand = function(...) tcltk::tkset(xs, ...))
-  tcltk::tkgrid(view, ys, sticky = "nsew")
-  tcltk::tkgrid(xs, sticky = "ew")
-  tcltk::tkgrid.rowconfigure(body, 0, weight = 1)
-  tcltk::tkgrid.columnconfigure(body, 0, weight = 1)
-
-  tcltk::tktag.configure(view, "title", font = "Arial 15 bold", foreground = "#0D47A1",
-                         spacing3 = 10)
-  tcltk::tktag.configure(view, "head", font = "Arial 11 bold", foreground = "#E65100",
-                         spacing1 = 8, spacing3 = 4)
-  tcltk::tktag.configure(view, "head_explain", underline = TRUE)   # 클릭하면 해당 블록 선택
-  tcltk::tktag.configure(view, "head_code", underline = TRUE)
-  tcltk::tktag.configure(view, "explain", font = "Arial 11", spacing3 = 3)
-  tcltk::tktag.configure(view, "code", background = "#F1F3F4", foreground = "#1B5E20",
-                         lmargin1 = 12, lmargin2 = 12)
-  # 명령문(code) 태그의 배경/글자색이 선택 표시를 가리지 않도록 sel 태그를 맨 위로 올림
-  tcltk::tkconfigure(view, selectbackground = "#1976D2", selectforeground = "white",
-                     inactiveselectbackground = "#1976D2")
-  tcltk::tcl(view, "tag", "raise", "sel")
-
-  show <- function(i) {
-    i <- min(n, max(1L, as.integer(i)))
-    current <<- i
-    p <- pages[[i]]
-    tcltk::tclvalue(choice) <- titles[i]
-    # 위젯은 항상 normal 상태로 두어 마우스 선택/Ctrl+C 복사가 가능하게 함
-    # (수정 방지는 아래 <Key> 바인딩에서 처리)
-    tcltk::tkdelete(view, "1.0", "end")
-    tcltk::tkinsert(view, "end", paste0(titles[i], "\n"), "title")
-    tcltk::tkinsert(view, "end", "■ 설명\n", "head head_explain")
-    tcltk::tkinsert(view, "end", paste0(p$explain, "\n"), "explain")
-    tcltk::tkinsert(view, "end", "■ 명령문\n", "head head_code")
-    tcltk::tkinsert(view, "end", paste0(p$code, "\n"), "code")
-    tcltk::tkmark.set(view, "insert", "1.0")
-    tcltk::tkyview(view, "moveto", 0)
-    tcltk::tkconfigure(counter, text = paste(i, "/", n))
-    tcltk::tkconfigure(prev_button, state = if (i == 1L) "disabled" else "normal")
-    tcltk::tkconfigure(next_button, state = if (i == n) "disabled" else "normal")
-    invisible(i)
+  # 실행 환경: 창을 닫을 때까지 유지 (앞 페이지에서 만든 변수를 다음 페이지에서 사용)
+  env <- new.env(parent = globalenv())
+  if (requireNamespace("aj412s", quietly = TRUE)) {
+    in_pkg <- utils::data(package = "aj412s")$results[, "Item"]
+    for (nm in intersect("BasicData", in_pkg))
+      utils::data(list = nm, package = "aj412s", envir = env)
   }
 
-  next_page <- function() show(current + 1L)
-  prev_page <- function() show(current - 1L)
-  to_clipboard <- function(text) {
-    tcltk::tkclipboard.clear()
-    tcltk::tkclipboard.append(text)
+  win <- tktoplevel()
+  tkwm.title(win, "e_dplyr : dplyr 명령문 (Ctrl+Enter 실행)")
+  sw <- as.integer(tclvalue(tkwinfo("screenwidth", ".")))
+  sh <- as.integer(tclvalue(tkwinfo("screenheight", ".")))
+  tkwm.geometry(win, paste0(min(sw - 60L, 1400L), "x", min(sh - 100L, 750L)))
+
+  top <- ttkframe(win, padding = 6)
+  body <- ttkframe(win, padding = 6)
+  tkpack(top, side = "top", fill = "x")
+  tkpack(body, side = "top", fill = "both", expand = TRUE)
+
+  choice <- tclVar(titles[1])
+  combo <- ttkcombobox(top, textvariable = choice, state = "readonly", width = 45,
+                       height = 25, values = as.tclObj(titles))
+
+  # 왼쪽: 설명(읽기 전용) + 명령문(수정 가능)
+  pw <- ttkpanedwindow(body, orient = "horizontal")   # 가운데 선을 끌어 좌/우 폭 조절
+  tkpack(pw, fill = "both", expand = TRUE)
+  left <- ttkframe(pw)
+  explain <- tktext(left, width = 1, height = 7, wrap = "word", font = "Arial 14",
+                    padx = 8, pady = 4, background = "#FFF8E1")
+  code <- tktext(left, width = 1, height = 1, wrap = "none", font = "Consolas 15",
+                 undo = TRUE, autoseparators = TRUE, maxundo = -1)
+  ys <- ttkscrollbar(left, orient = "vertical", command = function(...) tkyview(code, ...))
+  xs <- ttkscrollbar(left, orient = "horizontal", command = function(...) tkxview(code, ...))
+  tkconfigure(code, yscrollcommand = function(...) tkset(ys, ...),
+              xscrollcommand = function(...) tkset(xs, ...))
+  tkgrid(explain, columnspan = 2, sticky = "ew", pady = c(0, 4))
+  tkgrid(code, ys, sticky = "nsew")
+  tkgrid(xs, sticky = "ew")
+  tkgrid.rowconfigure(left, 1, weight = 1)
+  tkgrid.columnconfigure(left, 0, weight = 1)
+
+  # 오른쪽: 실행 결과
+  right <- ttkframe(pw)
+  out <- tktext(right, width = 1, height = 1, wrap = "none", font = "Consolas 14",
+                background = "#FAFAFA", padx = 6)
+  oy <- ttkscrollbar(right, orient = "vertical", command = function(...) tkyview(out, ...))
+  ox <- ttkscrollbar(right, orient = "horizontal", command = function(...) tkxview(out, ...))
+  tkconfigure(out, yscrollcommand = function(...) tkset(oy, ...),
+              xscrollcommand = function(...) tkset(ox, ...))
+  tkgrid(out, oy, sticky = "nsew")
+  tkgrid(ox, sticky = "ew")
+  tkgrid.rowconfigure(right, 0, weight = 1)
+  tkgrid.columnconfigure(right, 0, weight = 1)
+  tktag.configure(out, "cmd", foreground = "#0D47A1")
+  tktag.configure(out, "err", foreground = "#C62828")
+
+  tkadd(pw, left, weight = 1)
+  tkadd(pw, right, weight = 1)
+
+  editor_text <- function() tclvalue(tkget(code, "1.0", "end-1c"))
+  set_editor <- function(text) {
+    tkdelete(code, "1.0", "end")
+    tkinsert(code, "end", text)
+    tcl(code, "edit", "reset")
   }
-  copy_explain <- function() to_clipboard(pages[[current]]$explain)    # 설명문 블록
-  copy_code <- function() to_clipboard(pages[[current]]$code)          # 명령문 블록
-  copy_all  <- function() to_clipboard(                                # 본문 전체
-    tcltk::tclvalue(tcltk::tkget(view, "1.0", "end-1c")))
-  copy_selection <- function() {                                       # 선택한 부분
-    tcltk::tkfocus(view)
-    tcltk::tcl("event", "generate", view, "<<Copy>>")
+  set_explain <- function(text) {
+    tkconfigure(explain, state = "normal")
+    tkdelete(explain, "1.0", "end")
+    tkinsert(explain, "end", text)
+    tkconfigure(explain, state = "disabled")
   }
-  # 설명문/명령문 블록 전체를 선택(하이라이트) -> Ctrl+C 로 복사
-  select_block <- function(tag) {
-    r <- as.character(tcltk::tcl(view, "tag", "ranges", tag))
-    if (length(r) < 2) return(invisible(NULL))
-    tcltk::tkfocus(view)
-    tcltk::tktag.remove(view, "sel", "1.0", "end")
-    tcltk::tktag.add(view, "sel", r[1], r[2])
-    tcltk::tcl(view, "tag", "raise", "sel")
-    tcltk::tksee(view, r[1])
+  out_add <- function(text, tag = NULL) {
+    tkinsert(out, "end", text, tag)
+    tksee(out, "end")
+  }
+  out_clear <- function() tkdelete(out, "1.0", "end")
+
+  # 명령문을 한 식씩 실행해 화면에 출력 (오류가 나도 다음 식을 계속 실행)
+  run_text <- function(text) {
+    if (!requireNamespace("aj412s", quietly = TRUE))
+      text <- gsub("library\\(aj412s\\)(; )?", "", text)
+    exprs <- tryCatch(parse(text = text, keep.source = TRUE, encoding = "UTF-8"),
+                      error = function(e) { out_add(paste0(conditionMessage(e), "\n"), "err"); NULL })
+    if (is.null(exprs)) return(invisible(NULL))
+    refs <- attr(exprs, "srcref")
+    for (k in seq_along(exprs)) {
+      src <- paste(as.character(refs[[k]]), collapse = "\n")
+      out_add(paste0("> ", gsub("\n", "\n+ ", src), "\n"), "cmd")
+      failed <- FALSE
+      res <- utils::capture.output(tryCatch(
+        withCallingHandlers({
+          v <- withVisible(eval(exprs[[k]], env))
+          if (v$visible) print(v$value)
+        },
+        warning = function(w) { cat("경고:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") },
+        message = function(m) { cat(conditionMessage(m)); invokeRestart("muffleMessage") }),
+        error = function(e) { failed <<- TRUE; cat("오류:", conditionMessage(e), "\n") }))
+      if (length(res)) out_add(paste0(paste(res, collapse = "\n"), "\n"), if (failed) "err")
+    }
     invisible(NULL)
   }
-  # 클릭 처리가 끝난 뒤(기본 클릭 동작이 선택을 지우므로) 블록을 선택
-  select_block_later <- function(tag) tcltk::tcl("after", 10, function() select_block(tag))
-  tcltk::tktag.bind(view, "head_explain", "<Button-1>", function() select_block_later("explain"))
-  tcltk::tktag.bind(view, "head_code", "<Button-1>", function() select_block_later("code"))
-  for (tg in c("head_explain", "head_code")) {
-    tcltk::tktag.bind(view, tg, "<Enter>", function() tcltk::tkconfigure(view, cursor = "hand2"))
-    tcltk::tktag.bind(view, tg, "<Leave>", function() tcltk::tkconfigure(view, cursor = "xterm"))
+
+  # Ctrl+Enter: 블럭 지정이 있으면 그 부분만, 없으면 커서가 있는 줄의 명령문만 실행
+  run <- function() {
+    texts[[current]] <<- editor_text()
+    r <- as.character(tcl(code, "tag", "ranges", "sel"))
+    if (length(r) >= 2) {
+      text <- tclvalue(tkget(code, r[1], r[2]))          # 블럭 지정: 그 부분만
+    } else {                                              # 지정 없음: 커서가 있는 줄의 명령문만
+      ln <- as.integer(strsplit(tclvalue(tkindex(code, "insert")), ".", fixed = TRUE)[[1]][1])
+      text <- tclvalue(tkget(code, paste0(ln, ".0"), paste0(ln, ".end")))
+      ex <- tryCatch(parse(text = texts[[current]], keep.source = TRUE, encoding = "UTF-8"),
+                     error = function(e) NULL)
+      for (rf in attr(ex, "srcref"))   # 여러 줄에 걸친 명령문이면 그 명령문 전체
+        if (rf[1] <= ln && ln <= rf[3]) { text <- paste(as.character(rf), collapse = "\n"); break }
+    }
+    tkconfigure(win, cursor = "watch")
+    tcl("update", "idletasks")
+    on.exit(tkconfigure(win, cursor = ""))
+    run_text(text)
+    out_add("\n")
   }
 
-  select_all <- function() {
-    tcltk::tkfocus(view)
-    tcltk::tktag.add(view, "sel", "1.0", "end")
+  started <- FALSE
+  show <- function(i) {
+    i <- min(n, max(1L, as.integer(i)))
+    if (started) texts[[current]] <<- editor_text()   # 첫 호출 땐 편집창이 비어 있어 저장하면 1번 명령문이 지워짐
+    started <<- TRUE
+    current <<- i
+    tclvalue(choice) <- titles[i]
+    set_explain(pages[[i]]$explain)
+    set_editor(texts[[i]])
+    out_clear()
+    tkconfigure(counter, text = paste(i, "/", n))
+    tkfocus(code)
   }
+  step <- function(by) show(current + by)
+  restore <- function() { set_editor(trimws(pages[[current]]$code, "left")) }
+  copy <- function() { tkclipboard.clear(); tkclipboard.append(editor_text()) }
 
-  # 본문은 선택/복사만 가능하고, 내용 수정은 막음
-  #  - 이동키, Ctrl(Cmd)+A/C 는 허용, 그 외 키 입력은 차단
-  tcltk::tkbind(view, "<Key>", paste0(
-    "if {[lsearch {Left Right Up Down Home End Prior Next Shift_L Shift_R ",
-    "Control_L Control_R Alt_L Alt_R Meta_L Meta_R Command} %K] < 0 && ",
-    "!(((%s & 12) != 0) && [lsearch {a c A C} %K] >= 0)} {break}"))
-  for (ev in c("<<Paste>>", "<<Cut>>", "<<PasteSelection>>", "<<Clear>>",
-               "<<Undo>>", "<<Redo>>"))
-    tcltk::tkbind(view, ev, "break")
+  counter <- ttklabel(top, text = "")
+  tkpack(ttkbutton(top, text = "◀ 이전", command = function() step(-1L)), side = "left", padx = 3)
+  tkpack(combo, side = "left", padx = 3)
+  tkpack(ttkbutton(top, text = "다음 ▶", command = function() step(1L)), side = "left", padx = 3)
+  tkpack(ttkbutton(top, text = "원래대로", command = restore), side = "left", padx = 3)
+  tkpack(ttkbutton(top, text = "명령문 복사", command = copy), side = "left", padx = 3)
+  tkpack(tkbutton(top, text = "▶ RUN (Ctrl+Enter)", command = function() run(), bg = "#2E7D32",
+                  fg = "white", activebackground = "#43A047", activeforeground = "white",
+                  font = "Arial 13 bold", padx = 12), side = "left", padx = 12)
+  tkpack(ttkbutton(top, text = "결과 지우기", command = out_clear), side = "left", padx = 3)
+  tkpack(ttkbutton(top, text = "닫기", command = function() tkdestroy(win)), side = "right", padx = 3)
+  tkpack(counter, side = "right", padx = 6)
 
-  # 마우스 오른쪽 버튼 메뉴
-  ctx_menu <- tcltk::tkmenu(view, tearoff = FALSE)
-  tcltk::tkadd(ctx_menu, "command", label = "선택한 부분 복사 (Ctrl+C)", command = copy_selection)
-  tcltk::tkadd(ctx_menu, "command", label = "전체 선택 (Ctrl+A)", command = select_all)
-  tcltk::tkadd(ctx_menu, "separator")
-  tcltk::tkadd(ctx_menu, "command", label = "설명문 블록 선택", command = function() select_block("explain"))
-  tcltk::tkadd(ctx_menu, "command", label = "명령문 블록 선택", command = function() select_block("code"))
-  tcltk::tkadd(ctx_menu, "separator")
-  tcltk::tkadd(ctx_menu, "command", label = "설명문 복사", command = copy_explain)
-  tcltk::tkadd(ctx_menu, "command", label = "명령문 복사", command = copy_code)
-  tcltk::tkadd(ctx_menu, "command", label = "본문 전체 복사", command = copy_all)
-  popup_menu <- function(X, Y) tcltk::tcl("tk_popup", ctx_menu, as.integer(X), as.integer(Y))
-  tcltk::tkbind(view, "<Button-3>", popup_menu)
-  tcltk::tkbind(view, "<Button-2>", popup_menu)          # macOS
-  tcltk::tkbind(view, "<Control-Button-1>", popup_menu)  # macOS
-
-  prev_button <- tcltk::ttkbutton(bottom, text = "◀ Prev", command = prev_page)
-  next_button <- tcltk::ttkbutton(bottom, text = "Next ▶", command = next_page)
-  tcltk::tkpack(next_button, side = "right", padx = 3)
-  tcltk::tkpack(prev_button, side = "right", padx = 3)
-  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "설명 복사", command = copy_explain),
-                side = "left", padx = 3)
-  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "명령문 복사", command = copy_code),
-                side = "left", padx = 3)
-  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "본문 전체 복사", command = copy_all),
-                side = "left", padx = 3)
-  tcltk::tkpack(tcltk::ttkbutton(bottom, text = "닫기",
-                                 command = function() tcltk::tkdestroy(win)),
-                side = "left", padx = 3)
-
-  tcltk::tkbind(combo, "<<ComboboxSelected>>",
-                function() show(match(tcltk::tclvalue(choice), titles)))
-  # 본문(view)에 포커스가 있으면 방향키는 본문 안에서의 이동/선택에 사용
-  text_has_focus <- function() identical(tcltk::tclvalue(tcltk::tkfocus()), as.character(view$ID))
-  tcltk::tkbind(win, "<Right>", function() if (!text_has_focus()) next_page())
-  tcltk::tkbind(win, "<Left>", function() if (!text_has_focus()) prev_page())
-  tcltk::tkbind(win, "<Return>", function() if (!text_has_focus()) next_page())
-  tcltk::tkbind(win, "<Alt-Right>", next_page)   # 어디서든 다음/이전 설명
-  tcltk::tkbind(win, "<Alt-Left>", prev_page)
+  tkbind(combo, "<<ComboboxSelected>>", function() show(match(tclvalue(choice), titles)))
+  tkbind(win, "<Alt-Right>", function() step(1L))
+  tkbind(win, "<Alt-Left>", function() step(-1L))
+  tkbind(win, "<F5>", function() run())
+  # Ctrl+Enter: 실행 (break로 편집창에 줄바꿈이 들어가지 않게 함)
+  run_key <- function() run()
+  tcl("bind", code, "<Control-Return>", paste(.Tcl.callback(run_key), "; break"))
 
   show(1L)
-  tcltk::tkraise(win)
-  tcltk::tkfocus(next_button)
-
-  invisible(list(window = win, show = show, view = view, pages = titles,
-                 next_button = next_button, prev_button = prev_button))
+  tkraise(win)
+  tkfocus(code)
+  invisible(list(window = win, show = show, run = run, env = env, pages = titles))
 }
